@@ -37,6 +37,11 @@ func coalesce(_ args: SQLExpression...) -> SQLFunction {
 }
 
 
+func dateTrunc(_ field: String, _ source: SQLExpression, timeZone: String) -> SQLFunction {
+    SQLFunction("date_trunc", args: SQLLiteral.string(field), source, SQLLiteral.string(timeZone))
+}
+
+
 func lower(_ arg: SQLExpression) -> SQLFunction {
     SQLFunction("LOWER", args: arg)
 }

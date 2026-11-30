@@ -144,7 +144,7 @@ extension AllTests.SearchFilterTests {
             #expect(filter.viewModel.description == "last activity is 1 Jan 1970")
 
             // test sql representation
-            #expect(app.db.renderSQL(filter.leftHandSide) == #""last_activity_at""#)
+            #expect(app.db.renderSQL(filter.leftHandSide) == #"date_trunc('day', "last_activity_at", 'UTC')"#)
             #expect(app.db.renderSQL(filter.sqlOperator) == "=")
             #expect(app.db.binds(filter.rightHandSide) == ["1970-01-01"])
 
@@ -170,7 +170,7 @@ extension AllTests.SearchFilterTests {
             #expect(filter.viewModel.description == "last commit is 1 Jan 1970")
 
             // test sql representation
-            #expect(app.db.renderSQL(filter.leftHandSide) == #""last_commit_date""#)
+            #expect(app.db.renderSQL(filter.leftHandSide) == #"date_trunc('day', "last_commit_date", 'UTC')"#)
             #expect(app.db.renderSQL(filter.sqlOperator) == "=")
             #expect(app.db.binds(filter.rightHandSide) == ["1970-01-01"])
 

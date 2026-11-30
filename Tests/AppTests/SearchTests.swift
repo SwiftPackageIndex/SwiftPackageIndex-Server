@@ -91,7 +91,7 @@ extension AllTests.SearchTests {
             )
 
             #expect(app.db.renderSQL(b) == """
-                SELECT 'package' AS "match_type", NULL AS "keyword", "package_id", "package_name", "repo_name", "repo_owner", "score", "summary", "stars", "license", "last_commit_date", "last_activity_at", "keywords", "has_docs", NULL::INT AS "levenshtein_dist", ts_rank("tsvector", "tsquery") >= 0.05 AS "has_exact_word_matches" FROM "search", plainto_tsquery($1) AS "tsquery" WHERE CONCAT_WS(' ', "package_name", COALESCE("summary", ''), "repo_name", "repo_owner", ARRAY_TO_STRING("keywords", ' '), ARRAY_TO_STRING("product_names", ' ')) ~* $2 AND "repo_owner" IS NOT NULL AND "repo_name" IS NOT NULL AND ("last_activity_at" > $3) ORDER BY LOWER(COALESCE("package_name", '')) = $4 DESC, "has_exact_word_matches" DESC, "score" DESC, "stars" DESC, "package_name" ASC
+                SELECT 'package' AS "match_type", NULL AS "keyword", "package_id", "package_name", "repo_name", "repo_owner", "score", "summary", "stars", "license", "last_commit_date", "last_activity_at", "keywords", "has_docs", NULL::INT AS "levenshtein_dist", ts_rank("tsvector", "tsquery") >= 0.05 AS "has_exact_word_matches" FROM "search", plainto_tsquery($1) AS "tsquery" WHERE CONCAT_WS(' ', "package_name", COALESCE("summary", ''), "repo_name", "repo_owner", ARRAY_TO_STRING("keywords", ' '), ARRAY_TO_STRING("product_names", ' ')) ~* $2 AND "repo_owner" IS NOT NULL AND "repo_name" IS NOT NULL AND (date_trunc('day', "last_activity_at", 'UTC') > $3) ORDER BY LOWER(COALESCE("package_name", '')) = $4 DESC, "has_exact_word_matches" DESC, "score" DESC, "stars" DESC, "package_name" ASC
                 """)
             #expect(app.db.binds(b) == ["a", "a", "2021-12-01", "a"])
         }
@@ -106,7 +106,7 @@ extension AllTests.SearchTests {
             )
 
             #expect(app.db.renderSQL(b) == """
-                SELECT 'package' AS "match_type", NULL AS "keyword", "package_id", "package_name", "repo_name", "repo_owner", "score", "summary", "stars", "license", "last_commit_date", "last_activity_at", "keywords", "has_docs", NULL::INT AS "levenshtein_dist", ts_rank("tsvector", "tsquery") >= 0.05 AS "has_exact_word_matches" FROM "search", plainto_tsquery($1) AS "tsquery" WHERE CONCAT_WS(' ', "package_name", COALESCE("summary", ''), "repo_name", "repo_owner", ARRAY_TO_STRING("keywords", ' '), ARRAY_TO_STRING("product_names", ' ')) ~* $2 AND "repo_owner" IS NOT NULL AND "repo_name" IS NOT NULL AND ("last_commit_date" > $3) ORDER BY LOWER(COALESCE("package_name", '')) = $4 DESC, "has_exact_word_matches" DESC, "score" DESC, "stars" DESC, "package_name" ASC
+                SELECT 'package' AS "match_type", NULL AS "keyword", "package_id", "package_name", "repo_name", "repo_owner", "score", "summary", "stars", "license", "last_commit_date", "last_activity_at", "keywords", "has_docs", NULL::INT AS "levenshtein_dist", ts_rank("tsvector", "tsquery") >= 0.05 AS "has_exact_word_matches" FROM "search", plainto_tsquery($1) AS "tsquery" WHERE CONCAT_WS(' ', "package_name", COALESCE("summary", ''), "repo_name", "repo_owner", ARRAY_TO_STRING("keywords", ' '), ARRAY_TO_STRING("product_names", ' ')) ~* $2 AND "repo_owner" IS NOT NULL AND "repo_name" IS NOT NULL AND (date_trunc('day', "last_commit_date", 'UTC') > $3) ORDER BY LOWER(COALESCE("package_name", '')) = $4 DESC, "has_exact_word_matches" DESC, "score" DESC, "stars" DESC, "package_name" ASC
                 """)
             #expect(app.db.binds(b) == ["a", "a", "2021-12-01", "a"])
         }
@@ -1375,6 +1375,27 @@ extension AllTests.SearchTests {
                 #expect(
                     res.results.compactMap(\.packageResult?.repositoryName).sorted() == ["1", "2"]
                 )
+            }
+        }
+    }
+
+    @Test(arguments: ["last_activity", "last_commit"])
+    func dateFiltersMatchTheWholeUTCDay(key: String) async throws {
+        try await withSPIApp { app in
+            let afternoon = try #require(ISO8601DateFormatter().date(from: "2024-05-01T15:00:00Z"))
+            let p = try await savePackage(on: app.db, "1")
+            try await Repository(package: p, defaultBranch: "main", lastCommitDate: afternoon,
+                                 name: "1", owner: "foo", summary: "test package").save(on: app.db)
+            try await Version(package: p, packageName: "p1", reference: .branch("main")).save(on: app.db)
+            try await Search.refresh(on: app.db)
+
+            try await app.db.withConnection { conn in
+                // At UTC+14 the afternoon is already 2 May, so a session-local day would miss it.
+                try await #require(conn as? SQLDatabase).raw("SET TIME ZONE 'Pacific/Kiritimati'").run()
+                for (value, expected) in [("2024-05-01", ["1"]), ("<=2024-05-01", ["1"]), (">2024-05-01", [])] {
+                    let res = try await Search.fetch(conn, ["test", "\(key):\(value)"], page: 1, pageSize: 20)
+                    #expect(res.results.compactMap(\.packageResult?.repositoryName) == expected, "\(key):\(value)")
+                }
             }
         }
     }
