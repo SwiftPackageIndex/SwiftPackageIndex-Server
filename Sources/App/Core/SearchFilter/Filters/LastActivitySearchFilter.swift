@@ -13,6 +13,7 @@
 // limitations under the License.
 
 import Foundation
+import SQLKit
 
 
 /// Filters by the date this package was last updated via a commit or an issue/PR being merged/closed.
@@ -42,4 +43,7 @@ struct LastActivitySearchFilter: SearchFilterProtocol {
             displayValue: DateFormatter.filterDisplayFormatter.string(from: date)
         )
     }
+
+    /// The filter names a day, so the timestamp is compared by its UTC day.
+    var leftHandSide: SQLExpression { dateTrunc("day", Self.key.sqlIdentifier, timeZone: "UTC") }
 }
