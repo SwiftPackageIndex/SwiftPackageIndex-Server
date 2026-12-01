@@ -49,12 +49,7 @@ extension API.PackageController.GetRoute.Model {
                     referenceName: "6.0.0-b1",
                     results: .init(results: [.v1: .incompatible,
                                              .v2: .compatible,
-                                             .v3: .compatible])),
-                latest: NamedBuildResults(
-                    referenceName: "main",
-                    results: .init(results: [.v1: .incompatible,
-                                             .v2: .incompatible,
-                                             .v3: .unknown]))),
+                                             .v3: .compatible]))),
             platformBuildInfo: .init(
                 stable: NamedBuildResults(
                     referenceName: "5.2.3",
@@ -71,15 +66,7 @@ extension API.PackageController.GetRoute.Model {
                                              .macOS: .compatible,
                                              .tvOS: .compatible,
                                              .visionOS: .compatible,
-                                             .watchOS: .unknown])),
-                latest: NamedBuildResults(
-                    referenceName: "main",
-                    results: .init(results: [.iOS: .compatible,
-                                             .linux: .compatible,
-                                             .macOS: .compatible,
-                                             .tvOS: .compatible,
-                                             .visionOS: .compatible,
-                                             .watchOS: .compatible]))),
+                                             .watchOS: .unknown]))),
             history: .init(
                 createdAt: Calendar.current.date(byAdding: .day,
                                                  value: -70,

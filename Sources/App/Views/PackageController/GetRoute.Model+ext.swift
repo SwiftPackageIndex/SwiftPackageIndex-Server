@@ -502,7 +502,7 @@ extension API.PackageController.GetRoute.Model {
     }
 
     static func groupBuildInfo<T>(_ buildInfo: BuildInfo<T>) -> [PackageShow.BuildStatusRow<T>] {
-        let allKeyPaths: [KeyPath<BuildInfo<T>, NamedBuildResults<T>?>] = [\.stable, \.beta, \.latest]
+        let allKeyPaths: [KeyPath<BuildInfo<T>, NamedBuildResults<T>?>] = [\.stable, \.beta]
         var availableKeyPaths = allKeyPaths
         let groups = allKeyPaths.map { kp -> [KeyPath<BuildInfo<T>, NamedBuildResults<T>?>] in
             guard let r = buildInfo[keyPath: kp] else { return [] }
@@ -520,8 +520,6 @@ extension API.PackageController.GetRoute.Model {
                         return .init(name: name, kind: .release)
                     case \.beta:
                         return .init(name: name, kind: .preRelease)
-                    case \.latest:
-                        return .init(name: name, kind: .defaultBranch)
                     default:
                         return nil
                 }
