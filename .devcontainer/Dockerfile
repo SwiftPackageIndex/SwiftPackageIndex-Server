@@ -1,4 +1,4 @@
-FROM registry.gitlab.com/saguaro1/spi-base:2.4.5
+FROM registry.gitlab.com/saguaro1/spi-base:2.4.6
 
 # Install SPM build dependencies
 RUN apt-get update && apt-get install -y curl git make unzip \
