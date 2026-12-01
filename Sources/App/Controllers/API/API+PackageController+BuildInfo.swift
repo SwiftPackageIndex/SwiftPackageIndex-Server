@@ -45,9 +45,7 @@ extension API.PackageController {
             .init(stable: platformBuildResults(builds: builds,
                                                kind: .release),
                   beta: platformBuildResults(builds: builds,
-                                             kind: .preRelease),
-                  latest: platformBuildResults(builds: builds,
-                                               kind: .defaultBranch))
+                                             kind: .preRelease))
         }
 
         static func platformBuildResults(
@@ -70,9 +68,7 @@ extension API.PackageController {
             .init(stable: swiftVersionBuildResults(builds: builds,
                                                    kind: .release),
                   beta: swiftVersionBuildResults(builds: builds,
-                                                 kind: .preRelease),
-                  latest: swiftVersionBuildResults(builds: builds,
-                                                   kind: .defaultBranch))
+                                                 kind: .preRelease))
         }
 
         static func swiftVersionBuildResults(
