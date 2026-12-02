@@ -311,7 +311,7 @@ enum PackageController {
         //   INNER JOIN builds b ON v.id = b.version_id
         //   INNER JOIN doc_uploads d ON b.id = d.build_id
         // WHERE
-        //   v.latest = 'default_branch'
+        //   v.latest = 'release'
         //   AND d.linkable_paths_count BETWEEN 500 AND 1000
         // ORDER BY
         //   random()
