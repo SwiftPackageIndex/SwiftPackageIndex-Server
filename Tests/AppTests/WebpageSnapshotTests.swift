@@ -206,12 +206,10 @@ extension AllTests.WebpageSnapshotTests {
         do {
             let compatible = CompatibilityMatrix.SwiftVersionCompatibility(results: [.v1: .compatible,
                                                                                      .v2: .compatible,
-                                                                                     .v3: .compatible,
-                                                                                     .v4: .compatible])
+                                                                                     .v3: .compatible])
             model.swiftVersionBuildInfo = .init(
                 stable: .init(referenceName: "5.2.5", results: compatible),
-                beta: .init(referenceName: "6.0.0-b1", results: compatible),
-                latest: .init(referenceName: "main", results: compatible)
+                beta: .init(referenceName: "6.0.0-b1", results: compatible)
             )
         }
         do {
@@ -223,8 +221,7 @@ extension AllTests.WebpageSnapshotTests {
                                                                                  .watchOS: .compatible])
             model.platformBuildInfo = .init(
                 stable: .init(referenceName: "5.2.5", results: compatible),
-                beta: .init(referenceName: "6.0.0-b1", results: compatible),
-                latest: .init(referenceName: "main", results: compatible)
+                beta: .init(referenceName: "6.0.0-b1", results: compatible)
             )
         }
         let page = { PackageShow.View(path: "", model: model, packageSchema: .mock).document() }
@@ -235,8 +232,8 @@ extension AllTests.WebpageSnapshotTests {
     @Test func PackageShow_document_no_builds() throws {
         // Test display when there are no builds
         var model = API.PackageController.GetRoute.Model.mock
-        model.swiftVersionBuildInfo = .init(stable: nil, beta: nil, latest: nil)
-        model.platformBuildInfo = .init(stable: nil, beta: nil, latest: nil)
+        model.swiftVersionBuildInfo = .init(stable: nil, beta: nil)
+        model.platformBuildInfo = .init(stable: nil, beta: nil)
         let page = { PackageShow.View(path: "", model: model, packageSchema: .mock).document() }
 
         assertSnapshot(of: page, as: .html)
@@ -248,12 +245,10 @@ extension AllTests.WebpageSnapshotTests {
         var model = API.PackageController.GetRoute.Model.mock
         let compatible = CompatibilityMatrix.SwiftVersionCompatibility(results: [.v1: .compatible,
                                                                                  .v2: .compatible,
-                                                                                 .v3: .compatible,
-                                                                                 .v4: .compatible])
+                                                                                 .v3: .compatible])
         model.swiftVersionBuildInfo = .init(
             stable: .init(referenceName: "5.2.5", results: compatible),
-            beta: .init(referenceName: "6.0.0-b1", results: compatible),
-            latest: .init(referenceName: "main", results: compatible)
+            beta: .init(referenceName: "6.0.0-b1", results: compatible)
         )
 
         withDependencies {

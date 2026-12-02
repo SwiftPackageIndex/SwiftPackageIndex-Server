@@ -473,10 +473,9 @@ extension AllTests.API_PackageController_GetRoute_ModelTests {
     @Test func BuildInfo_init() throws {
         // ensure nil propagation when all versions' values are nil
         // (the generic type is irrelevant, we're just using Int for simplicity)
-        #expect(BuildInfo<Int>.init(stable: nil, beta: nil, latest: nil) == nil)
+        #expect(BuildInfo<Int>.init(stable: nil, beta: nil) == nil)
         #expect(BuildInfo<Int>.init(stable: .init(referenceName: "foo", results: 1),
-                                            beta: nil,
-                                            latest: nil) != nil)
+                                            beta: nil) != nil)
     }
 
     @Test func BuildInfo_SwiftVersion_compatibility() throws {
@@ -486,25 +485,20 @@ extension AllTests.API_PackageController_GetRoute_ModelTests {
             let info = BuildInfo(stable: .some(.init(referenceName: "1.2.3",
                                                      results: Results(results: [.v1: .compatible,
                                                                                 .v2: .incompatible,
-                                                                                .v3: .unknown,
-                                                                                .v4: .compatible]))),
-                                 beta: nil,
-                                 latest: nil)
-            #expect(info?.compatibility == [.v1, .v4])
+                                                                                .v3: .unknown]))),
+                                 beta: nil)
+            #expect(info?.compatibility == [.v1])
         }
         do {
             let info = BuildInfo(stable: .some(.init(referenceName: "1.2.3",
                                                      results: Results(results: [.v1: .compatible,
                                                                                 .v2: .incompatible,
-                                                                                .v3: .unknown,
-                                                                                .v4: .compatible]))),
+                                                                                .v3: .unknown]))),
                                  beta: .some(.init(referenceName: "1.2.3-b1",
                                                    results: Results(results: [.v1: .incompatible,
                                                                               .v2: .incompatible,
-                                                                              .v3: .compatible,
-                                                                              .v4: .unknown]))),
-                                 latest: nil)
-            #expect(info?.compatibility == [.v1, .v3, .v4])
+                                                                              .v3: .compatible]))))
+            #expect(info?.compatibility == [.v1, .v3])
         }
     }
 
@@ -519,8 +513,7 @@ extension AllTests.API_PackageController_GetRoute_ModelTests {
                                                                                 .tvOS: .unknown,
                                                                                 .visionOS: .unknown,
                                                                                 .watchOS: .compatible]))),
-                                 beta: nil,
-                                 latest: nil)
+                                 beta: nil)
             #expect(info?.compatibility == [.iOS, .watchOS])
         }
         do {
@@ -537,8 +530,7 @@ extension AllTests.API_PackageController_GetRoute_ModelTests {
                                                                               .macOS: .compatible,
                                                                               .tvOS: .unknown,
                                                                               .visionOS: .unknown,
-                                                                              .watchOS: .unknown]))),
-                                 latest: nil)
+                                                                              .watchOS: .unknown]))))
             #expect(info?.compatibility == [.iOS, .macOS, .watchOS])
         }
     }
@@ -547,20 +539,13 @@ extension AllTests.API_PackageController_GetRoute_ModelTests {
         try await withSPIApp { app in
             let result1: BuildResults = .init(results: [.v1: .compatible,
                                                         .v2: .compatible,
-                                                        .v3: .compatible,
-                                                        .v4: .compatible])
+                                                        .v3: .compatible])
             let result2: BuildResults = .init(results: [.v1: .compatible,
                                                         .v2: .incompatible,
-                                                        .v3: .incompatible,
-                                                        .v4: .incompatible])
-            let result3: BuildResults = .init(results: [.v1: .unknown,
-                                                        .v2: .unknown,
-                                                        .v3: .unknown,
-                                                        .v4: .unknown])
-            do {  // three distinct groups
+                                                        .v3: .incompatible])
+            do {  // two distinct groups
                 let buildInfo: BuildInfo = .init(stable: .init(referenceName: "1.2.3", results: result1),
-                                                 beta: .init(referenceName: "2.0.0-b1", results: result2),
-                                                 latest: .init(referenceName: "main", results: result3))!
+                                                 beta: .init(referenceName: "2.0.0-b1", results: result2))!
 
                 // MUT
                 let res = API.PackageController.GetRoute.Model.groupBuildInfo(buildInfo)
@@ -569,17 +554,14 @@ extension AllTests.API_PackageController_GetRoute_ModelTests {
                 #expect(res == [
                     .init(references: [.init(name: "1.2.3", kind: .release)], results: result1),
                     .init(references: [.init(name: "2.0.0-b1", kind: .preRelease)], results: result2),
-                    .init(references: [.init(name: "main", kind: .defaultBranch)], results: result3),
                 ])
             }
 
-            do {  // stable and latest share the same result and should be grouped
+            do {  // stable and beta share the same result and should be grouped
                 let buildInfo: BuildInfo = .init(stable: .init(referenceName: "1.2.3",
-                                                               results: result1),
+                                                               results: result2),
                                                  beta: .init(referenceName: "2.0.0-b1",
-                                                             results: result2),
-                                                 latest: .init(referenceName: "main",
-                                                               results: result1))!
+                                                             results: result2))!
 
                 // MUT
                 let res = API.PackageController.GetRoute.Model.groupBuildInfo(buildInfo)
@@ -587,8 +569,7 @@ extension AllTests.API_PackageController_GetRoute_ModelTests {
                 // validate
                 #expect(res == [
                     .init(references: [.init(name: "1.2.3", kind: .release),
-                                       .init(name: "main", kind: .defaultBranch)], results: result1),
-                    .init(references: [.init(name: "2.0.0-b1", kind: .preRelease)], results: result2),
+                                       .init(name: "2.0.0-b1", kind: .preRelease)], results: result2)
                 ])
             }
         }
