@@ -33,12 +33,17 @@ extension BuildIndex {
             self.ownerName = ownerName
             self.repositoryName = repositoryName
             self.packageName = packageName
-            self.completedBuildCount = buildGroups.reduce(0) { $0 + $1.builds.filter(\.isCompleted).count }
+            self.completedBuildCount = buildGroups.reduce(0) {
+                $0 + $1.builds
+                    .filter(\.isCompleted)
+                    .filter { SwiftVersion.allActive.contains($0.swiftVersion) }
+                    .count
+            }
             buildMatrix = .init(buildGroups: buildGroups)
         }
 
         init?(packageInfo: PackageController.BuildsRoute.PackageInfo, buildInfo: [PackageController.BuildsRoute.BuildInfo]) {
-            let buildGroups = [Version.Kind.release, .preRelease, .defaultBranch]
+            let buildGroups = [BuildGroup.Kind.release, .preRelease]
                 .compactMap(buildInfo.grouped(by:))
 
             self.init(owner: packageInfo.repositoryOwner,
@@ -52,8 +57,10 @@ extension BuildIndex {
 
 
 private extension Array where Element == PackageController.BuildsRoute.BuildInfo {
-    func grouped(by kind: Version.Kind) -> BuildIndex.Model.BuildGroup? {
-        let filteredBuildInfo = filter { $0.versionKind == kind }
+    func grouped(by kind: BuildIndex.Model.BuildGroup.Kind) -> BuildIndex.Model.BuildGroup? {
+        let filteredBuildInfo = filter {
+            kind == BuildIndex.Model.BuildGroup.Kind(versionKind: $0.versionKind)
+        }
         guard let name = filteredBuildInfo.first?.reference.description else { return nil }
         let buildInfo = filteredBuildInfo.map {
             BuildIndex.Model.BuildInfo.init(id: $0.buildId,
@@ -70,13 +77,29 @@ private extension Array where Element == PackageController.BuildsRoute.BuildInfo
 extension BuildIndex.Model {
     struct BuildGroup {
         var name: String
-        var kind: App.Version.Kind
+        var kind: Kind
         var builds: [BuildInfo]
 
-        internal init(name: String, kind: App.Version.Kind, builds: [BuildInfo]) {
+        internal init(name: String, kind: Kind, builds: [BuildInfo]) {
             self.name = name
             self.kind = kind
             self.builds = builds
+        }
+
+        enum Kind: String, Codable {
+            case preRelease = "pre_release"
+            case release
+
+            init?(versionKind: App.Version.Kind) {
+                switch versionKind {
+                    case .defaultBranch:
+                        return nil
+                    case .preRelease:
+                        self = .preRelease
+                    case .release:
+                        self = .release
+                }
+            }
         }
     }
 }
@@ -146,13 +169,13 @@ extension BuildIndex.Model {
 
         var isDocBuild: Bool { docStatus != nil }
 
-        init(_ column: String, _ kind: App.Version.Kind, _ id: App.Build.Id, _ status: Build.Status, docStatus: DocUpload.Status?) {
+        init(_ column: String, _ kind: BuildGroup.Kind, _ id: App.Build.Id, _ status: Build.Status, docStatus: DocUpload.Status?) {
             self.column = .init(label: column, kind: kind)
             self.value = .init(id: id, status: status)
             self.docStatus = docStatus
         }
 
-        init(_ column: String, _ kind: App.Version.Kind) {
+        init(_ column: String, _ kind: BuildGroup.Kind) {
             self.column = .init(label: column, kind: kind)
         }
 
@@ -205,7 +228,7 @@ extension BuildIndex.Model {
 
     struct ColumnIndex: Equatable {
         var label: String
-        var kind: App.Version.Kind
+        var kind: BuildGroup.Kind
 
         var node: Node<HTML.BodyContext> {
             return .div(

@@ -25,9 +25,9 @@ extension AllTests.BuildMonitorIndexModelTests {
             do {
                 let package = try await savePackage(on: app.db, "https://github.com/daveverwer/LeftPad")
                 let version = try Version(package: package,
-                                          latest: .defaultBranch,
+                                          latest: .release,
                                           packageName: "LeftPad from Version.packageName",
-                                          reference: .branch("main"))
+                                          reference: .tag(1, 2, 3))
                 try await version.save(on: app.db)
                 try await Build(id: .id0,
                                 version: version,
@@ -49,9 +49,39 @@ extension AllTests.BuildMonitorIndexModelTests {
             #expect(model.repositoryOwnerName == "Dave Verwer from Repository.ownerName")
             #expect(model.platform == .macosXcodebuild)
             #expect(model.swiftVersion == .init(5, 6, 0))
-            #expect(model.reference == .branch("main"))
-            #expect(model.referenceKind == .defaultBranch)
+            #expect(model.reference == .tag(1, 2, 3))
+            #expect(model.referenceKind == .release)
             #expect(model.status == .ok)
+        }
+    }
+
+    @Test func init_from_Build_branch() async throws {
+        // Test init with a branch ref
+        try await withSPIApp { app in
+            do {
+                let package = try await savePackage(on: app.db, "https://github.com/daveverwer/LeftPad")
+                let version = try Version(package: package,
+                                          latest: .defaultBranch,
+                                          packageName: "LeftPad from Version.packageName",
+                                          reference: .branch("main"))
+                try await version.save(on: app.db)
+                try await Build(id: .id0,
+                                version: version,
+                                platform: .macosXcodebuild,
+                                status: .ok,
+                                swiftVersion: .init(5, 6, 0)).save(on: app.db)
+                try await Repository(package: package,
+                                     ownerName: "Dave Verwer from Repository.ownerName").save(on: app.db)
+            }
+
+            // Query results back through the Joined4
+            let buildResult = try await BuildResult.query(on: app.db).first().unwrap()
+
+            // MUT
+            let model = try #require(BuildMonitorIndex.Model(buildResult: buildResult))
+
+            #expect(model.reference == .branch("main"))
+            #expect(model.referenceKind == nil)
         }
     }
 
