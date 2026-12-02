@@ -17,6 +17,7 @@ import Foundation
 @testable import App
 
 import Dependencies
+import SemanticVersion
 
 
 extension Array where Element == BuildMonitorIndex.Model {
@@ -29,7 +30,7 @@ extension Array where Element == BuildMonitorIndex.Model {
                   repositoryOwnerName: "Dave Verwer",
                   platform: .macosXcodebuild,
                   swiftVersion: .init(5, 6, 0),
-                  reference: .tag(.init(1, 0, 0), "1.0.0"),
+                  reference: .init(version: .init(1, 0, 0), tagName: "1.0.0"),
                   referenceKind: .release,
                   status: .ok),
             .init(buildId: .id1,
@@ -38,18 +39,29 @@ extension Array where Element == BuildMonitorIndex.Model {
                   repositoryOwnerName: "Sven A. Schmidt",
                   platform: .linux,
                   swiftVersion: SwiftVersion(5, 6, 0),
-                  reference: .tag(.init(1, 0, 0, "beta1", ""), "1.0.0-beta1"),
+                  reference: .init(version: .init(1, 0, 0, "beta1", ""), tagName: "1.0.0-beta1"),
                   referenceKind: .preRelease,
                   status: .failed),
-            .init(buildId: .id2,
-                  createdAt: now.adding(hours: -3),
-                  packageName: "AccessibilitySnapshotColorBlindness",
-                  repositoryOwnerName: "James Sherlock",
-                  platform: .linux,
-                  swiftVersion: SwiftVersion(5, 5, 0),
-                  reference: .branch("main"),
-                  referenceKind: .defaultBranch,
-                  status: .triggered)
+//            .init(buildId: .id2,
+//                  createdAt: now.adding(hours: -3),
+//                  packageName: "AccessibilitySnapshotColorBlindness",
+//                  repositoryOwnerName: "James Sherlock",
+//                  platform: .linux,
+//                  swiftVersion: SwiftVersion(5, 5, 0),
+//                  reference: .branch("main"),
+//                  referenceKind: .defaultBranch,
+//                  status: .triggered)
         ]
+    }
+}
+
+
+extension BuildReference {
+    static func tag(_ version: SemanticVersion, _ tagName: String? = nil) -> Self {
+        .init(version: version, tagName: tagName)
+    }
+
+    static func tag(_ major: Int, _ minor: Int, _ patch: Int, _ preRelease: String = "", _ build: String = "") -> Self {
+        .tag(SemanticVersion(major, minor, patch, preRelease, build))
     }
 }

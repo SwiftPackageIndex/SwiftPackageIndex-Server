@@ -78,19 +78,21 @@ extension AllTests.BuildMonitorIndexModelTests {
             let buildResult = try await BuildResult.query(on: app.db).first().unwrap()
 
             // MUT
-            let model = try #require(BuildMonitorIndex.Model(buildResult: buildResult))
+            let model = BuildMonitorIndex.Model(buildResult: buildResult)
 
-            #expect(model.reference == .branch("main"))
-            #expect(model.referenceKind == nil)
+            // We can't construct a build result unless the version is a release or pre-release version
+            #expect(model == nil)
         }
     }
 
-    @Test func init_from_Build_without_repository_name() async throws {
+    @Test func init_from_Build_with_no_package_name() async throws {
         try await withSPIApp { app in
             do {
                 let package = try await savePackage(on: app.db, "https://github.com/daveverwer/LeftPad")
                 let version = try Version(package: package,
-                                          packageName: nil) // Deliberately missing a `packageName`
+                                          latest: .release,
+                                          packageName: nil,  // Deliberately missing a `packageName`
+                                          reference: .tag(1, 2, 3))
                 try await version.save(on: app.db)
                 try await Build(version: version,
                                 platform: .macosXcodebuild,
@@ -110,12 +112,13 @@ extension AllTests.BuildMonitorIndexModelTests {
         }
     }
 
-    @Test func init_from_Build_with_no_package_name() async throws {
+    @Test func init_from_Build_without_repository_name() async throws {
         try await withSPIApp { app in
             do {
                 let package = try await savePackage(on: app.db, "https://github.com/daveverwer/LeftPad")
                 let version = try Version(package: package,
-                                          packageName: nil) // Deliberately missing a `packageName`
+                                          latest: .release,
+                                          reference: .tag(1, 2, 3))
                 try await version.save(on: app.db)
                 try await Build(version: version,
                                 platform: .macosXcodebuild,
@@ -140,7 +143,9 @@ extension AllTests.BuildMonitorIndexModelTests {
         try await withSPIApp { app in
             do {
                 let package = try await savePackage(on: app.db, "https://github.com/daveverwer/LeftPad")
-                let version = try Version(package: package)
+                let version = try Version(package: package,
+                                          latest: .release,
+                                          reference: .tag(1, 2, 3))
                 try await version.save(on: app.db)
                 try await Build(version: version,
                                 platform: .macosXcodebuild,
