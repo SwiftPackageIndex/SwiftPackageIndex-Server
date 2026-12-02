@@ -43,7 +43,7 @@ extension BuildIndex {
         }
 
         init?(packageInfo: PackageController.BuildsRoute.PackageInfo, buildInfo: [PackageController.BuildsRoute.BuildInfo]) {
-            let buildGroups = [BuildGroup.Kind.release, .preRelease]
+            let buildGroups = [BuildKind.release, .preRelease]
                 .compactMap(buildInfo.grouped(by:))
 
             self.init(owner: packageInfo.repositoryOwner,
@@ -57,9 +57,9 @@ extension BuildIndex {
 
 
 private extension Array where Element == PackageController.BuildsRoute.BuildInfo {
-    func grouped(by kind: BuildIndex.Model.BuildGroup.Kind) -> BuildIndex.Model.BuildGroup? {
+    func grouped(by kind: BuildKind) -> BuildIndex.Model.BuildGroup? {
         let filteredBuildInfo = filter {
-            kind == BuildIndex.Model.BuildGroup.Kind(versionKind: $0.versionKind)
+            kind == BuildKind(versionKind: $0.versionKind)
         }
         guard let name = filteredBuildInfo.first?.reference.description else { return nil }
         let buildInfo = filteredBuildInfo.map {
@@ -77,29 +77,13 @@ private extension Array where Element == PackageController.BuildsRoute.BuildInfo
 extension BuildIndex.Model {
     struct BuildGroup {
         var name: String
-        var kind: Kind
+        var kind: BuildKind
         var builds: [BuildInfo]
 
-        internal init(name: String, kind: Kind, builds: [BuildInfo]) {
+        internal init(name: String, kind: BuildKind, builds: [BuildInfo]) {
             self.name = name
             self.kind = kind
             self.builds = builds
-        }
-
-        enum Kind: String, Codable {
-            case preRelease = "pre_release"
-            case release
-
-            init?(versionKind: App.Version.Kind) {
-                switch versionKind {
-                    case .defaultBranch:
-                        return nil
-                    case .preRelease:
-                        self = .preRelease
-                    case .release:
-                        self = .release
-                }
-            }
         }
     }
 }
@@ -169,13 +153,13 @@ extension BuildIndex.Model {
 
         var isDocBuild: Bool { docStatus != nil }
 
-        init(_ column: String, _ kind: BuildGroup.Kind, _ id: App.Build.Id, _ status: Build.Status, docStatus: DocUpload.Status?) {
+        init(_ column: String, _ kind: BuildKind, _ id: App.Build.Id, _ status: Build.Status, docStatus: DocUpload.Status?) {
             self.column = .init(label: column, kind: kind)
             self.value = .init(id: id, status: status)
             self.docStatus = docStatus
         }
 
-        init(_ column: String, _ kind: BuildGroup.Kind) {
+        init(_ column: String, _ kind: BuildKind) {
             self.column = .init(label: column, kind: kind)
         }
 
@@ -228,7 +212,7 @@ extension BuildIndex.Model {
 
     struct ColumnIndex: Equatable {
         var label: String
-        var kind: BuildGroup.Kind
+        var kind: BuildKind
 
         var node: Node<HTML.BodyContext> {
             return .div(

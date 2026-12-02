@@ -26,7 +26,7 @@ extension BuildMonitorIndex {
         var packageName: String
         var repositoryOwnerName: String?
         var reference: Reference
-        var referenceKind: BuildIndex.Model.BuildGroup.Kind?
+        var referenceKind: BuildKind?
         var platform: Build.Platform
         var swiftVersion: SwiftVersion
         var status: Build.Status
@@ -106,7 +106,7 @@ extension BuildMonitorIndex {
 }
 
 private extension Reference {
-    func referenceNode(kind: BuildIndex.Model.BuildGroup.Kind?) -> Node<HTML.AnchorContext> {
+    func referenceNode(kind: BuildKind?) -> Node<HTML.AnchorContext> {
         switch self {
             case let .branch(branchName):
                 return .span(
