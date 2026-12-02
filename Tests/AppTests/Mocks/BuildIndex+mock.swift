@@ -31,47 +31,22 @@ extension BuildIndex.Model {
                     name: "1.2.3",
                     kind: .release,
                     builds: [
+                        // .v3
                         .init(id: Self.id, swiftVersion: .v3, platform: .iOS,                status: .ok, docStatus: .ok),
                         .init(id: Self.id, swiftVersion: .v3, platform: .macosSpm,           status: .failed, docStatus: nil),
                         .init(id: Self.id, swiftVersion: .v3, platform: .macosXcodebuild,    status: .triggered, docStatus: nil),
-                        // The Linux build for v5.5 is intentionally missing to test the representation of a pending build
+                        // The Linux build for .v3 is intentionally missing to test the representation of a pending build
                         // .init(id: Self.id, swiftVersion: .v3, platform: .linux,              status: .ok),
                         .init(id: Self.id, swiftVersion: .v3, platform: .tvOS,               status: .timeout, docStatus: nil),
                         .init(id: Self.id, swiftVersion: .v3, platform: .watchOS,            status: .infrastructureError, docStatus: nil),
-                        //
+                        // .v2
                         .init(id: Self.id, swiftVersion: .v2, platform: .iOS,                status: .ok, docStatus: nil),
                         .init(id: Self.id, swiftVersion: .v2, platform: .macosSpm,           status: .failed, docStatus: nil),
                         .init(id: Self.id, swiftVersion: .v2, platform: .macosXcodebuild,    status: .triggered, docStatus: nil),
                         .init(id: Self.id, swiftVersion: .v2, platform: .linux,              status: .ok, docStatus: nil),
                         .init(id: Self.id, swiftVersion: .v2, platform: .tvOS,               status: .ok, docStatus: nil),
                         .init(id: Self.id, swiftVersion: .v2, platform: .watchOS,            status: .ok, docStatus: nil),
-                        //
-                        .init(id: Self.id, swiftVersion: .v1, platform: .iOS,                status: .ok, docStatus: nil),
-                        .init(id: Self.id, swiftVersion: .v1, platform: .macosSpm,           status: .failed, docStatus: nil),
-                        .init(id: Self.id, swiftVersion: .v1, platform: .macosXcodebuild,    status: .triggered, docStatus: nil),
-                        .init(id: Self.id, swiftVersion: .v1, platform: .linux,              status: .ok, docStatus: nil),
-                        .init(id: Self.id, swiftVersion: .v1, platform: .tvOS,               status: .ok, docStatus: nil),
-                        .init(id: Self.id, swiftVersion: .v1, platform: .watchOS,            status: .ok, docStatus: nil),
-                    ]
-                ),
-                .init(
-                    name: "main",
-                    kind: .defaultBranch,
-                    builds: [
-                        .init(id: Self.id, swiftVersion: .v3, platform: .iOS,                status: .ok, docStatus: .ok),
-                        .init(id: Self.id, swiftVersion: .v3, platform: .macosSpm,           status: .failed, docStatus: nil),
-                        .init(id: Self.id, swiftVersion: .v3, platform: .macosXcodebuild,    status: .triggered, docStatus: nil),
-                        .init(id: Self.id, swiftVersion: .v3, platform: .linux,              status: .ok, docStatus: nil),
-                        .init(id: Self.id, swiftVersion: .v3, platform: .tvOS,               status: .ok, docStatus: nil),
-                        .init(id: Self.id, swiftVersion: .v3, platform: .watchOS,            status: .ok, docStatus: nil),
-                        //
-                        .init(id: Self.id, swiftVersion: .v2, platform: .iOS,                status: .ok, docStatus: nil),
-                        .init(id: Self.id, swiftVersion: .v2, platform: .macosSpm,           status: .failed, docStatus: nil),
-                        .init(id: Self.id, swiftVersion: .v2, platform: .macosXcodebuild,    status: .triggered, docStatus: nil),
-                        .init(id: Self.id, swiftVersion: .v2, platform: .linux,              status: .ok, docStatus: nil),
-                        .init(id: Self.id, swiftVersion: .v2, platform: .tvOS,               status: .ok, docStatus: nil),
-                        .init(id: Self.id, swiftVersion: .v2, platform: .watchOS,            status: .ok, docStatus: nil),
-                        //
+                        // .v1
                         .init(id: Self.id, swiftVersion: .v1, platform: .iOS,                status: .ok, docStatus: nil),
                         .init(id: Self.id, swiftVersion: .v1, platform: .macosSpm,           status: .failed, docStatus: nil),
                         .init(id: Self.id, swiftVersion: .v1, platform: .macosXcodebuild,    status: .triggered, docStatus: nil),
@@ -84,20 +59,21 @@ extension BuildIndex.Model {
                     name: "2.0.0-b1",
                     kind: .preRelease,
                     builds: [
+                        // .v3
                         .init(id: Self.id, swiftVersion: .v3, platform: .iOS,                status: .ok, docStatus: .ok),
                         .init(id: Self.id, swiftVersion: .v3, platform: .macosSpm,           status: .failed, docStatus: nil),
                         .init(id: Self.id, swiftVersion: .v3, platform: .macosXcodebuild,    status: .triggered, docStatus: nil),
                         .init(id: Self.id, swiftVersion: .v3, platform: .linux,              status: .ok, docStatus: nil),
                         .init(id: Self.id, swiftVersion: .v3, platform: .tvOS,               status: .ok, docStatus: nil),
                         .init(id: Self.id, swiftVersion: .v3, platform: .watchOS,            status: .ok, docStatus: nil),
-                        //
+                        // .v2
                         .init(id: Self.id, swiftVersion: .v2, platform: .iOS,                status: .ok, docStatus: nil),
                         .init(id: Self.id, swiftVersion: .v2, platform: .macosSpm,           status: .failed, docStatus: nil),
                         .init(id: Self.id, swiftVersion: .v2, platform: .macosXcodebuild,    status: .triggered, docStatus: nil),
                         .init(id: Self.id, swiftVersion: .v2, platform: .linux,              status: .ok, docStatus: nil),
                         .init(id: Self.id, swiftVersion: .v2, platform: .tvOS,               status: .ok, docStatus: nil),
                         .init(id: Self.id, swiftVersion: .v2, platform: .watchOS,            status: .ok, docStatus: nil),
-                        //
+                        // .v1
                         .init(id: Self.id, swiftVersion: .v1, platform: .iOS,                status: .ok, docStatus: nil),
                         .init(id: Self.id, swiftVersion: .v1, platform: .macosSpm,           status: .failed, docStatus: nil),
                         .init(id: Self.id, swiftVersion: .v1, platform: .macosXcodebuild,    status: .triggered, docStatus: nil),
