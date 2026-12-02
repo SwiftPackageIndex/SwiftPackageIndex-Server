@@ -14,59 +14,8 @@
 
 import Foundation
 
-import Fluent
 import SemanticVersion
-@preconcurrency import SPIManifest
 
-
-struct DocumentationMetadata {
-    var owner: String?
-    var repository: String?
-    var canonicalTarget: DocumentationTarget?
-    var versions: [DocumentationVersion]
-
-    static func query(on database: Database, owner: String, repository: String) async throws -> Self {
-        let results = try await Joined3<Version, Package, Repository>
-            .query(on: database,
-                   join: \Version.$package.$id == \Package.$id, method: .inner,
-                   join: \Package.$id == \Repository.$package.$id, method: .inner)
-            .filter(Repository.self, \.$owner, .custom("ilike"), owner)
-            .filter(Repository.self, \.$name, .custom("ilike"), repository)
-            .filter(\Version.$docArchives != nil)
-            .field(Version.self, \.$reference)
-            .field(Version.self, \.$latest)
-            .field(Version.self, \.$packageName)
-            .field(Version.self, \.$docArchives)
-            .field(Version.self, \.$commitDate)
-            .field(Version.self, \.$publishedAt)
-            .field(Version.self, \.$spiManifest)
-            .field(Repository.self, \.$owner)
-            .field(Repository.self, \.$name)
-            .field(Repository.self, \.$ownerName)
-            .all()
-
-        // This query returns `Version` objects that have nil `latest` properties as we show documentation
-        // for major package versions that are *not* latest anything. There's no need to filter these records
-        // out as they are never selected by `canonicalDocumentationTarget` but it's worth being aware that
-        // this is normal and expected.
-        let versions = results.map {$0.model }
-        let canonicalDocumentationTarget = versions.canonicalDocumentationTarget()
-
-        let documentationVersions = results.map { result -> DocumentationVersion in
-                .init(reference: result.model.reference,
-                      ownerName: result.relation2?.ownerName ?? owner,
-                      packageName: result.model.packageName ?? repository,
-                      docArchives: result.model.docArchives ?? [],
-                      latest: result.model.latest,
-                      updatedAt: result.model.publishedAt ?? result.model.commitDate)
-        }
-
-        return .init(owner: results.first?.relation2?.owner,
-                     repository: results.first?.relation2?.name,
-                     canonicalTarget: canonicalDocumentationTarget,
-                     versions: documentationVersions)
-    }
-}
 
 struct DocumentationVersion: Equatable {
     var reference: Reference
