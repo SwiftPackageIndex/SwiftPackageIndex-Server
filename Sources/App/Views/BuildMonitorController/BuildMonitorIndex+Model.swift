@@ -25,7 +25,7 @@ extension BuildMonitorIndex {
         var createdAt: Date
         var packageName: String
         var repositoryOwnerName: String?
-        var reference: Reference
+        var reference: BuildReference
         var referenceKind: BuildKind?
         var platform: Build.Platform
         var swiftVersion: SwiftVersion
@@ -37,7 +37,7 @@ extension BuildMonitorIndex {
                       repositoryOwnerName: String?,
                       platform: Build.Platform,
                       swiftVersion: SwiftVersion,
-                      reference: Reference,
+                      reference: BuildReference,
                       referenceKind: Version.Kind?,
                       status: Build.Status) {
             self.buildId = buildId
@@ -53,7 +53,8 @@ extension BuildMonitorIndex {
 
         init?(buildResult: BuildResult) {
             guard let id = buildResult.build.id,
-                  let createdAt = buildResult.build.createdAt
+                  let createdAt = buildResult.build.createdAt,
+                  let reference = BuildReference(reference: buildResult.version.reference)
             else { return nil }
 
             self.init(buildId: id,
@@ -62,7 +63,7 @@ extension BuildMonitorIndex {
                       repositoryOwnerName: buildResult.repository.ownerName ?? buildResult.repository.owner,
                       platform: buildResult.build.platform,
                       swiftVersion: buildResult.build.swiftVersion,
-                      reference: buildResult.version.reference,
+                      reference: reference,
                       referenceKind: buildResult.version.latest,
                       status: buildResult.build.status)
         }
@@ -105,20 +106,12 @@ extension BuildMonitorIndex {
     }
 }
 
-private extension Reference {
+private extension BuildReference {
     func referenceNode(kind: BuildKind?) -> Node<HTML.AnchorContext> {
-        switch self {
-            case let .branch(branchName):
-                return .span(
-                    .unwrap(kind, { .class($0.cssClass) }),
-                    .text(branchName)
-                )
-            case let .tag(_, taggedVersion):
-                return .span(
-                    .unwrap(kind, { .class($0.cssClass) }),
-                    .text(taggedVersion)
-                )
-        }
+        return .span(
+            .unwrap(kind, { .class($0.cssClass) }),
+            .text(tagName)
+        )
     }
 }
 
