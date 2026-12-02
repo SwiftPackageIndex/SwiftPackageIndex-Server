@@ -12,7 +12,7 @@
 // See the License for the specific language governing permissions and
 // limitations under the License.
 
-extension BuildIndex.Model.BuildGroup.Kind {
+extension BuildKind {
     var cssClass: String {
         switch self {
             case .preRelease: return "beta"
