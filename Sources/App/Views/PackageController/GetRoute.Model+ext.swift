@@ -586,6 +586,25 @@ extension API.PackageController.GetRoute.Model {
     func noCompatibilityInformationExplainer() -> Node<HTML.BodyContext> {
         @Dependency(\.environment) var environment
 
+        return .if(!hasTaggedReleases,
+                   .group(
+                    .p("This package has no tagged releases or pre-releases. In order for us to determine package compatibility, a release or pre-release tag is required."),
+                    .p(
+                        .text("Please refer to our "),
+                        .a(
+                            .href(ExternalURL.compatibilityTestingBlogpost),
+                            .text("Compatibility Testing Blogpost")
+                        ),
+                        .text(" for more details.")
+                    )
+                   ),
+                   else: delayedProcessingExplainer(),
+        )
+    }
+
+    func delayedProcessingExplainer() -> Node<HTML.BodyContext> {
+        @Dependency(\.environment) var environment
+
         return .if(environment.processingBuildBacklog(),
             .group(
                 .p(
