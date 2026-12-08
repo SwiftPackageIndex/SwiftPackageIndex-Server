@@ -390,3 +390,10 @@ extension API.PackageController.GetRoute.Model.BuildInfo<CompatibilityMatrix.Pla
         return result.sorted()
     }
 }
+
+
+extension API.PackageController.GetRoute.Model {
+    var hasTaggedReleases: Bool {
+        releases.stable != nil || releases.beta != nil
+    }
+}
