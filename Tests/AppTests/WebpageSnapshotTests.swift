@@ -234,6 +234,19 @@ extension AllTests.WebpageSnapshotTests {
         var model = API.PackageController.GetRoute.Model.mock
         model.swiftVersionBuildInfo = .init(stable: nil, beta: nil)
         model.platformBuildInfo = .init(stable: nil, beta: nil)
+        #expect(model.hasTaggedReleases == true)
+        let page = { PackageShow.View(path: "", model: model, packageSchema: .mock).document() }
+
+        assertSnapshot(of: page, as: .html)
+    }
+
+    @Test func PackageShow_document_no_releases() throws {
+        // Test display when there are no builds
+        var model = API.PackageController.GetRoute.Model.mock
+        model.swiftVersionBuildInfo = .init(stable: nil, beta: nil)
+        model.platformBuildInfo = .init(stable: nil, beta: nil)
+        model.releases = .init()
+        #expect(model.hasTaggedReleases == false)
         let page = { PackageShow.View(path: "", model: model, packageSchema: .mock).document() }
 
         assertSnapshot(of: page, as: .html)
