@@ -40,7 +40,7 @@ updates:
           - "*"
     ignore:
       # 2026-11-17 sas: Vapor is pinned to 4.118.0, silence Dependabot about it.
-      - dependency-name: "Vapor"
+      - dependency-name: "github.com/vapor/vapor"
         update-types: ["version-update:semver-major", "version-update:semver-minor", "version-update:semver-patch"]
   - package-ecosystem: "npm"
     directory: "/"
@@ -56,4 +56,3 @@ updates:
     ignore:
       - dependency-name: '@hotwired/turbo'
         versions: ['^8.0.0']
-          
