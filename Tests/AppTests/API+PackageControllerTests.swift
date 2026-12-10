@@ -224,11 +224,9 @@ extension AllTests.API_PackageControllerTests {
             // v2 - no data - unknown
             // v3 - ok
             makeBuild(.ok, .macosXcodebuild, .v3),
-            // v4 - ok
-            makeBuild(.failed, .iOS, .v4),
-            makeBuild(.ok, .macosXcodebuild, .v4),
+            makeBuild(.failed, .iOS, .v3),
             // unrelated release version build (we're testing defaultBranch builds)
-            .init(versionKind: .release, reference: .tag(1, 2, 3), buildId: .id0, swiftVersion: .v4, platform: .iOS, status: .failed),
+            .init(versionKind: .release, reference: .tag(1, 2, 3), buildId: .id0, swiftVersion: .v3, platform: .iOS, status: .failed),
         ]
 
         // MUT
@@ -240,7 +238,6 @@ extension AllTests.API_PackageControllerTests {
         #expect(res?.results[.v1] == .incompatible)
         #expect(res?.results[.v2] == .unknown)
         #expect(res?.results[.v3] == .compatible)
-        #expect(res?.results[.v4] == .compatible)
     }
 
     @Test func platformBuildInfo() throws {
@@ -260,7 +257,6 @@ extension AllTests.API_PackageControllerTests {
         #expect(res?.stable?.results[.tvOS] == .incompatible)
         #expect(res?.stable?.results[.watchOS] == .unknown)
         #expect(res?.beta == nil)
-        #expect(res?.latest == nil)
     }
 
     @Test func swiftVersionBuildInfo() throws {
@@ -278,9 +274,7 @@ extension AllTests.API_PackageControllerTests {
         #expect(res?.stable?.results[.v1] == .unknown)
         #expect(res?.stable?.results[.v2] == .incompatible)
         #expect(res?.stable?.results[.v3] == .compatible)
-        #expect(res?.stable?.results[.v4] == .unknown)
         #expect(res?.beta == nil)
-        #expect(res?.latest == nil)
     }
 
     @Test func BuildInfo_query() async throws {
@@ -296,6 +290,7 @@ extension AllTests.API_PackageControllerTests {
                     (.branch("main"), .iOS, .v3, .ok),
                     (.branch("main"), .tvOS, .v2, .failed),
                     (.tag(1, 2, 3), .iOS, .v3, .ok),
+                    (.tag(1, 2, 3), .tvOS, .v2, .failed),
                     (.tag(2, 0, 0, "b1"), .iOS, .v3, .failed),
                 ]
                 for b in builds {
@@ -316,6 +311,7 @@ extension AllTests.API_PackageControllerTests {
                                      owner: "foo").save(on: app.db)
                 let builds: [BuildDetails] = [
                     (.branch("develop"), .iOS, .v1, .ok),
+                    (.tag(1, 2, 3), .iOS, .v3, .failed),
                 ]
                 for b in builds {
                     let v = try App.Version(package: pkg,
@@ -335,18 +331,16 @@ extension AllTests.API_PackageControllerTests {
             // just test reference names and some details for `latest`
             // more detailed tests are covered in the lower level test
             let platform = try #require(res.platform)
-            #expect(platform.latest?.referenceName == "main")
-            #expect(platform.latest?.results[.iOS] == .compatible)
-            #expect(platform.latest?.results[.tvOS] == .incompatible)
-            #expect(platform.latest?.results[.watchOS] == .unknown)
             #expect(platform.stable?.referenceName == "1.2.3")
+            #expect(platform.stable?.results[.iOS] == .compatible)
+            #expect(platform.stable?.results[.tvOS] == .incompatible)
+            #expect(platform.stable?.results[.watchOS] == .unknown)
             #expect(platform.beta?.referenceName == "2.0.0-b1")
             let swiftVersion = try #require(res.swiftVersion)
-            #expect(swiftVersion.latest?.referenceName == "main")
-            #expect(swiftVersion.latest?.results[.v3] == .compatible)
-            #expect(swiftVersion.latest?.results[.v2] == .incompatible)
-            #expect(swiftVersion.latest?.results[.v1] == .unknown)
             #expect(swiftVersion.stable?.referenceName == "1.2.3")
+            #expect(swiftVersion.stable?.results[.v3] == .compatible)
+            #expect(swiftVersion.stable?.results[.v2] == .incompatible)
+            #expect(swiftVersion.stable?.results[.v1] == .unknown)
             #expect(swiftVersion.beta?.referenceName == "2.0.0-b1")
         }
     }

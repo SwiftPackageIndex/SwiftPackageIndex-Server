@@ -16,6 +16,7 @@ import Plot
 
 enum ExternalURL: URLRepresentable {
     case addNewPackage(_ owner: String, _ repository: String)
+    case compatibilityTestingBlogpost
     case contactMailto
     case mastodon
     case privacyPolicy
@@ -26,6 +27,9 @@ enum ExternalURL: URLRepresentable {
         switch(self) {
             case let .addNewPackage(owner, repository):
                 return "https://github.com/SwiftPackageIndex/PackageList/issues/new?labels=Add+Package&template=add_package.yml&title=Add+\(repository)&list=https%3A%2F%2Fgithub.com%2F\(owner)%2F\(repository).git"
+            case .compatibilityTestingBlogpost:
+#warning("Update URL")
+                return "TBD"
             case .contactMailto:
                 return "mailto:contact@swiftpackageindex.com"
             case .mastodon:
