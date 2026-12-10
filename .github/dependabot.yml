@@ -40,7 +40,7 @@ updates:
           - "*"
     ignore:
       # 2026-11-17 sas: Vapor is pinned to 4.118.0, silence Dependabot about it.
-      - dependency-name: "vapor"
+      - dependency-name: "Vapor"
         update-types: ["version-update:semver-major", "version-update:semver-minor", "version-update:semver-patch"]
   - package-ecosystem: "npm"
     directory: "/"
