@@ -19,6 +19,7 @@ The files default to `/etc/spi/config.json` and `/etc/spi/secrets.json`. Set `CO
 
 - **Environment variables leak.** They show up in process listings and crash or debug dumps, and every child process inherits them. The server shells out to `git` and other tools, and each of them receives every secret.
 - **Files can be protected.** A file is guarded by ordinary permissions: mount it read-only, owned by the service user, mode `0400`. Only the process that needs it can read it, and it is not passed on to children.
+- **Files keep their types.** JSON distinguishes numbers, booleans, strings, lists and nested objects. An environment variable is always a string, so every value has to be parsed from text, and a mistake such as `yes`, `1` or `true` for a flag only shows up as a wrong default. In a file, `"timeoutMinutes": 10` is a number and `"triggersEnabled": false` is a boolean.
 - **Files hold structured values.** Lists, nested objects and multi-line values such as private keys are plain JSON, rather than JSON or newlines squeezed into a string variable.
 - **Live reload becomes possible.** An environment variable cannot change for a running process. swift-configuration can watch a file and deliver new values when it changes (`ReloadingFileProvider`). This change reads the files once at startup; reloading is a follow-up that this layout makes possible.
 
