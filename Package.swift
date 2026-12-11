@@ -30,6 +30,8 @@ let package = Package(
         // 2026-11-10 sas: Pinning swift-async-algorithms to 1.1.3 to fix:
         // error: 'swift-async-algorithms': product 'BasicContainers' required by package 'swift-async-algorithms' target 'AsyncStreaming' not found in package 'swift-collections'.
         .package(url: "https://github.com/apple/swift-async-algorithms.git", exact: "1.1.3"),
+        .package(url: "https://github.com/apple/swift-configuration.git", from: "1.2.0"),
+        .package(url: "https://github.com/apple/swift-system.git", from: "1.4.0"),
         .package(url: "https://github.com/JohnSundell/Ink.git", from: "0.5.1"),
         .package(url: "https://github.com/swift-server/swift-prometheus.git", from: "1.0.0"),
         .package(url: "https://github.com/SwiftPackageIndex/Plot.git", branch: "main"),
@@ -60,12 +62,14 @@ let package = Package(
                 dependencies: [
                     .target(name: "Authentication"),
                     .target(name: "S3Store"),
+                    .product(name: "Configuration", package: "swift-configuration"),
                     .product(name: "Ink", package: "Ink"),
                     .product(name: "Plot", package: "Plot"),
                     .product(name: "SwiftPrometheus", package: "swift-prometheus"),
                     .product(name: "SPIManifest", package: "SPIManifest"),
                     .product(name: "SemanticVersion", package: "SemanticVersion"),
                     .product(name: "SwiftSoup", package: "SwiftSoup"),
+                    .product(name: "SystemPackage", package: "swift-system"),
                     .product(name: "CanonicalPackageURL", package: "CanonicalPackageURL"),
                     .product(name: "CustomDump", package: "swift-custom-dump"),
                     .product(name: "Dependencies", package: "swift-dependencies"),

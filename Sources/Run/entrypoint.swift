@@ -23,6 +23,7 @@ enum Entrypoint {
         try LoggingSystem.bootstrap(from: &env)
 
         let app = try await Application.make(env)
+        try await ConfigurationBootstrap.install(logger: app.logger)
 
         do {
             try await configure(app)

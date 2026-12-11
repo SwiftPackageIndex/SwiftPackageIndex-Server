@@ -12,6 +12,7 @@
 // See the License for the specific language governing permissions and
 // limitations under the License.
 
+import Configuration
 import Dependencies
 import DependenciesMacros
 import SPIManifest
@@ -67,7 +68,7 @@ struct EnvironmentClient {
     var processingBuildBacklog: @Sendable () -> Bool = { unimplemented("processingBuildBacklog"); return false }
     var random: @Sendable (_ range: ClosedRange<Double>) -> Double = { unimplemented("random"); return Double.random(in: $0) }
 
-    enum FailureMode: String {
+    enum FailureMode: String, CaseIterable {
         case fetchMetadataFailed
         case findOrCreateRepositoryFailed
         case invalidURL
@@ -84,57 +85,47 @@ struct EnvironmentClient {
 
 extension EnvironmentClient: DependencyKey {
     static var liveValue: EnvironmentClient {
-        .init(
+        live(configuration: { AppConfiguration.current })
+    }
+
+    static func live(configuration: @escaping @Sendable () -> AppConfiguration) -> EnvironmentClient {
+        let reader: @Sendable () -> ConfigReader = { configuration().reader }
+        return .init(
             allowBuildTriggers: {
-                Environment.get("ALLOW_BUILD_TRIGGERS").flatMap(\.asBool) ?? Constants.defaultAllowBuildTriggering
+                reader().bool(ConfigKeys.Builds.triggersEnabled) ?? Constants.defaultAllowBuildTriggering
             },
             allowSocialPosts: {
-                Environment.get("ALLOW_SOCIAL_POSTS")
-                    .flatMap(\.asBool)
-                    ?? Constants.defaultAllowSocialPosts
+                reader().bool(ConfigKeys.Social.postsEnabled) ?? Constants.defaultAllowSocialPosts
             },
-            apiSigningKey: { Environment.get("API_SIGNING_KEY") },
+            apiSigningKey: { reader().string(ConfigKeys.Auth.apiSigningKey) },
             appVersion: { App.appVersion },
-            awsAccessKeyId: { Environment.get("AWS_ACCESS_KEY_ID") },
-            awsBuildLogsBucket: { Environment.get("AWS_BUILD_LOGS_BUCKET") },
-            awsBuildLogsBucketRegion: { Environment.get("AWS_BUILD_LOGS_BUCKET_REGION") },
-            awsDocsBucket: { Environment.get("AWS_DOCS_BUCKET") },
-            awsDocsBucketRegion: { Environment.get("AWS_DOCS_BUCKET_REGION") },
-            awsDocsInboxBucket: { Environment.get("AWS_DOCS_INBOX_BUCKET") },
-            awsDocsInboxBucketRegion: { Environment.get("AWS_DOCS_INBOX_BUCKET_REGION") },
-            awsReadmeBucket: { Environment.get("AWS_README_BUCKET") },
-            awsReadmeBucketRegion: { Environment.get("AWS_README_BUCKET_REGION") },
-            awsRegion: { Environment.get("AWS_REGION") },
-            awsSecretAccessKey: { Environment.get("AWS_SECRET_ACCESS_KEY") },
-            awsUseIamRole: {
-                Environment.get("AWS_USE_IAM_ROLE").flatMap(\.asBool) ?? false
-            },
-            awsDirectS3Access: {
-                Environment.get("AWS_S3_DIRECT_ACCESS").flatMap(\.asBool) ?? false
-            },
-            builderToken: { Environment.get("BUILDER_TOKEN") },
-            enableBuildLogsPreSignedURLs: {
-                Environment.get("ENABLE_BUILD_LOGS_PRESIGNED_URLS").flatMap(\.asBool) ?? false
-            },
-            enablePackageUploadPreSignedURLs: {
-                Environment.get("ENABLE_PACKAGE_UPLOAD_PRESIGNED_URLS").flatMap(\.asBool) ?? false
-            },
+            awsAccessKeyId: { reader().string(ConfigKeys.Aws.accessKeyId) },
+            awsBuildLogsBucket: { reader().string(ConfigKeys.Aws.Buckets.buildLogs.name) },
+            awsBuildLogsBucketRegion: { reader().string(ConfigKeys.Aws.Buckets.buildLogs.region) },
+            awsDocsBucket: { reader().string(ConfigKeys.Aws.Buckets.docs.name) },
+            awsDocsBucketRegion: { reader().string(ConfigKeys.Aws.Buckets.docs.region) },
+            awsDocsInboxBucket: { reader().string(ConfigKeys.Aws.Buckets.docsInbox.name) },
+            awsDocsInboxBucketRegion: { reader().string(ConfigKeys.Aws.Buckets.docsInbox.region) },
+            awsReadmeBucket: { reader().string(ConfigKeys.Aws.Buckets.readme.name) },
+            awsReadmeBucketRegion: { reader().string(ConfigKeys.Aws.Buckets.readme.region) },
+            awsRegion: { reader().string(ConfigKeys.Aws.region) },
+            awsSecretAccessKey: { reader().string(ConfigKeys.Aws.secretAccessKey) },
+            awsUseIamRole: { reader().bool(ConfigKeys.Aws.useIamRole) ?? false },
+            awsDirectS3Access: { reader().bool(ConfigKeys.Aws.s3DirectAccess) ?? false },
+            builderToken: { reader().string(ConfigKeys.Auth.builderToken) },
+            enableBuildLogsPreSignedURLs: { reader().bool(ConfigKeys.Aws.PresignedUrls.buildLogsEnabled) ?? false },
+            enablePackageUploadPreSignedURLs: { reader().bool(ConfigKeys.Aws.PresignedUrls.packageUploadEnabled) ?? false },
             packageUploadPreSignedURLExpiration: {
-                Environment.get("PACKAGE_UPLOAD_PRESIGNED_URL_EXPIRATION").flatMap(Int.init) ?? 86400
+                reader().int(ConfigKeys.Aws.PresignedUrls.packageUploadExpirationSeconds) ?? 86400
             },
-            buildTimeout: { Environment.get("BUILD_TIMEOUT").flatMap(Int.init) ?? 10 },
+            buildTimeout: { reader().int(ConfigKeys.Builds.timeoutMinutes) ?? 10 },
             buildTriggerAllowList: {
-                Environment.decode("BUILD_TRIGGER_ALLOW_LIST", as: [Package.Id].self) ?? []
+                let ids = (reader().stringArray(ConfigKeys.Builds.triggerAllowList) ?? []).map(UUID.init(uuidString:))
+                return ids.contains(nil) ? [] : ids.compactMap { $0 }
             },
-            buildTriggerDownscaling: {
-                Environment.get("BUILD_TRIGGER_DOWNSCALING")
-                    .flatMap(Double.init)
-                    ?? 1.0
-            },
+            buildTriggerDownscaling: { reader().double(ConfigKeys.Builds.triggerDownscaling) ?? 1.0 },
             buildTriggerLatestSwiftVersionDownscaling: {
-                Environment.get("BUILD_TRIGGER_LATEST_SWIFT_VERSION_DOWNSCALING")
-                    .flatMap(Double.init)
-                    ?? 1.0
+                reader().double(ConfigKeys.Builds.latestSwiftVersionTriggerDownscaling) ?? 1.0
             },
             collectionSigningCertificateChain: {
                 // Can be verified as follows:
@@ -146,51 +137,46 @@ extension EnvironmentClient: DependencyKey {
                 ].map { SignedCollection.certsDir.appendingPathComponent($0) }
             },
             collectionSigningPrivateKey: {
-                Environment.get("COLLECTION_SIGNING_PRIVATE_KEY").map { Data($0.utf8) }
+                reader().string(ConfigKeys.CollectionSigning.privateKey).map { Data($0.utf8) }
             },
             current: { (try? Environment.detect()) ?? .development },
-            dbId: { Environment.get("DATABASE_ID") },
-            deployment: { Environment.get("DEPLOYMENT") },
-            gitlabApiToken: { Environment.get("GITLAB_API_TOKEN") },
+            dbId: { reader().string(ConfigKeys.Database.id) },
+            deployment: { reader().string(ConfigKeys.Site.deployment) },
+            gitlabApiToken: { reader().string(ConfigKeys.Builds.Gitlab.apiToken) },
             gitlabPipelineLimit: {
-                Environment.get("GITLAB_PIPELINE_LIMIT").flatMap(Int.init)
-                ?? Constants.defaultGitlabPipelineLimit
+                reader().int(ConfigKeys.Builds.Gitlab.pipelineLimit) ?? Constants.defaultGitlabPipelineLimit
             },
-            gitlabPipelineToken: { Environment.get("GITLAB_PIPELINE_TOKEN") },
-            gitlabProjectId: { Environment.get("GITLAB_PROJECT_ID").flatMap(Int.init) ?? 19564054 },
+            gitlabPipelineToken: { reader().string(ConfigKeys.Builds.Gitlab.pipelineToken) },
+            gitlabProjectId: { reader().int(ConfigKeys.Builds.Gitlab.projectId) ?? 19564054 },
             hideLatestSwiftVersionBuildData: {
-                Environment.get("HIDE_LATEST_SWIFT_VERSION_BUILD_DATA").flatMap(\.asBool) ?? false
+                reader().bool(ConfigKeys.Site.hideLatestSwiftVersionBuildData) ?? false
             },
             hideStagingBanner: {
-                Environment.get("HIDE_STAGING_BANNER").flatMap(\.asBool)
-                    ?? Constants.defaultHideStagingBanner
+                reader().bool(ConfigKeys.Site.hideStagingBanner) ?? Constants.defaultHideStagingBanner
             },
             loadSPIManifest: { path in SPIManifest.Manifest.load(in: path) },
             maintenanceMessage: {
-                Environment.get("MAINTENANCE_MESSAGE").flatMap(\.trimmed)
+                reader().string(ConfigKeys.Site.maintenanceMessage).flatMap(\.trimmed)
             },
             mastodonCredentials: {
-                Environment.get("MASTODON_ACCESS_TOKEN")
+                reader().string(ConfigKeys.Social.mastodonAccessToken)
                     .map(Mastodon.Credentials.init(accessToken:))
             },
-            metricsPushGatewayUrl: { Environment.get("METRICS_PUSHGATEWAY_URL") },
-            processingBuildBacklog: {
-                Environment.get("PROCESSING_BUILD_BACKLOG").flatMap(\.asBool) ?? false
-            },
+            metricsPushGatewayUrl: { reader().string(ConfigKeys.Observability.pushgatewayUrl) },
+            processingBuildBacklog: { reader().bool(ConfigKeys.Site.processingBuildBacklog) ?? false },
             random: { range in Double.random(in: range) },
             redisHostname: {
                 // Defaulting this to `redis`, which is the service name in `app.yml`.
                 // This is also why `REDIS_HOST` is not set as an env variable in `app.yml`,
                 // it's a known value that needs no configuration outside of local use for testing.
-                Environment.get("REDIS_HOST") ?? "redis"
+                reader().string(ConfigKeys.Redis.host) ?? "redis"
             },
-            runnerIds: { Environment.decode("RUNNER_IDS", as: [String].self) ?? [] },
+            runnerIds: { reader().stringArray(ConfigKeys.Builds.Gitlab.runnerIds) ?? [] },
             shouldFail: { failureMode in
-                let shouldFail = Environment.decode("FAILURE_MODE", as: [String: Double].self) ?? [:]
-                guard let rate = shouldFail[failureMode.rawValue] else { return false }
+                guard let rate = reader().double(ConfigKeys.failureMode(failureMode)) else { return false }
                 return Double.random(in: 0...1) <= rate
             },
-            siteURL: { Environment.get("SITE_URL") ?? "http://localhost:8080" }
+            siteURL: { reader().string(ConfigKeys.Site.url) ?? "http://localhost:8080" }
         )
     }
 }
@@ -234,14 +220,5 @@ extension DependencyValues {
     var environment: EnvironmentClient {
         get { self[EnvironmentClient.self] }
         set { self[EnvironmentClient.self] = newValue }
-    }
-}
-
-
-private extension Environment {
-    static func decode<T: Decodable>(_ key: String, as type: T.Type) -> T? {
-        Environment.get(key)
-            .map { Data($0.utf8) }
-            .flatMap { try? JSONDecoder().decode(type, from: $0) }
     }
 }

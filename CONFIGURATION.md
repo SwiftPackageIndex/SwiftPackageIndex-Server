@@ -1,0 +1,27 @@
+# Configuration
+
+The server reads its configuration through [swift-configuration](https://github.com/apple/swift-configuration). Every setting is declared once in `Sources/App/Core/Configuration/ConfigKeys.swift`.
+
+## Where values come from
+
+Highest priority first:
+
+1. `secrets.json`
+2. `config.json`
+3. Environment variables, under their existing names (`DATABASE_HOST`, `AWS_DOCS_BUCKET`, `BUILD_TRIGGER_ALLOW_LIST`, ...)
+4. Defaults in `ConfigKeys`
+
+The files default to `/etc/spi/config.json` and `/etc/spi/secrets.json`. Set `CONFIG_FILES` to a comma-separated list of paths to use others; later files override earlier ones. A file that does not exist is skipped with an info log, so a deployment without files runs from environment variables exactly as before. A file that exists but is not valid JSON fails startup.
+
+`config.example.json` and `secrets.example.json` list every key. `secrets.json` holds the keys marked secret in `ConfigKeys`, and a test keeps both examples in sync with the catalog.
+
+## Why files rather than environment variables
+
+- **Environment variables leak.** They show up in process listings and crash or debug dumps, and every child process inherits them. The server shells out to `git` and other tools, and each of them receives every secret.
+- **Files can be protected.** A file is guarded by ordinary permissions: mount it read-only, owned by the service user, mode `0400`. Only the process that needs it can read it, and it is not passed on to children.
+- **Files hold structured values.** Lists, nested objects and multi-line values such as private keys are plain JSON, rather than JSON or newlines squeezed into a string variable.
+- **Live reload becomes possible.** An environment variable cannot change for a running process. swift-configuration can watch a file and deliver new values when it changes (`ReloadingFileProvider`). This change reads the files once at startup; reloading is a follow-up that this layout makes possible.
+
+## Moving from environment variables
+
+Nothing has to change to adopt this. To move a deployment over, put non-secret settings in `config.json` and secrets in `secrets.json`, mount them at `/etc/spi`, and remove the matching environment variables. Where both a file and an environment variable set a key, the file wins.
