@@ -63,7 +63,6 @@ public struct BuildWorkflowInput: Codable, Sendable, Equatable {
     public let packageName: String
     public let platform: BuildPlatform
     public let swiftVersion: SwiftVersion
-    public let isDocBuild: Bool
     public let timeoutMinutes: Int
     public let logTarget: LogTarget
     public let docsTarget: DocsTarget
@@ -77,7 +76,6 @@ public struct BuildWorkflowInput: Codable, Sendable, Equatable {
                 packageName: String,
                 platform: BuildPlatform,
                 swiftVersion: SwiftVersion,
-                isDocBuild: Bool,
                 timeoutMinutes: Int,
                 logTarget: LogTarget,
                 docsTarget: DocsTarget) {
@@ -90,7 +88,6 @@ public struct BuildWorkflowInput: Codable, Sendable, Equatable {
         self.packageName = packageName
         self.platform = platform
         self.swiftVersion = swiftVersion
-        self.isDocBuild = isDocBuild
         self.timeoutMinutes = timeoutMinutes
         self.logTarget = logTarget
         self.docsTarget = docsTarget

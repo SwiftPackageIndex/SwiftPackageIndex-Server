@@ -101,11 +101,10 @@ private extension BuildWorkflowInput {
               packageName: "swift-nio",
               platform: .linux,
               swiftVersion: .init(major: 6, minor: 1),
-              isDocBuild: true,
               timeoutMinutes: 15,
               logTarget: .init(bucket: "spi-dev-logs", region: "us-west-2", key: "\(buildId.uuidString).log"),
               docsTarget: .init(bucket: "spi-dev-docs", region: "us-west-2", folder: "apple/swift-nio/1.0.0"))
     }
 
-    static let sampleJSON = #"{"buildId":"11111111-2222-3333-4444-555555555555","cloneURL":"https://github.com/apple/swift-nio.git","docsTarget":{"bucket":"spi-dev-docs","folder":"apple/swift-nio/1.0.0","region":"us-west-2"},"isDocBuild":true,"logTarget":{"bucket":"spi-dev-logs","key":"11111111-2222-3333-4444-555555555555.log","region":"us-west-2"},"owner":"apple","packageName":"swift-nio","platform":"linux","reference":"1.0.0","repository":"swift-nio","swiftVersion":{"major":6,"minor":1},"timeoutMinutes":15,"versionId":"AAAAAAAA-BBBB-CCCC-DDDD-EEEEEEEEEEEE"}"#
+    static let sampleJSON = #"{"buildId":"11111111-2222-3333-4444-555555555555","cloneURL":"https://github.com/apple/swift-nio.git","docsTarget":{"bucket":"spi-dev-docs","folder":"apple/swift-nio/1.0.0","region":"us-west-2"},"logTarget":{"bucket":"spi-dev-logs","key":"11111111-2222-3333-4444-555555555555.log","region":"us-west-2"},"owner":"apple","packageName":"swift-nio","platform":"linux","reference":"1.0.0","repository":"swift-nio","swiftVersion":{"major":6,"minor":1},"timeoutMinutes":15,"versionId":"AAAAAAAA-BBBB-CCCC-DDDD-EEEEEEEEEEEE"}"#
 }
