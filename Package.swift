@@ -24,6 +24,7 @@ let package = Package(
     products: [
         .executable(name: "Run", targets: ["Run"]),
         .library(name: "Authentication", targets: ["Authentication"]),
+        .library(name: "BuildContract", targets: ["BuildContract"]),
         .library(name: "S3Store", targets: ["S3Store"]),
     ],
     dependencies: [
@@ -89,6 +90,8 @@ let package = Package(
                     .product(name: "SotoS3", package: "soto"),
                 ],
                 swiftSettings: swiftSettings),
+        .target(name: "BuildContract",
+                swiftSettings: swiftSettings),
         .target(name: "Authentication",
                 dependencies: [
                     .product(name: "JWTKit", package: "jwt-kit")
@@ -101,12 +104,18 @@ let package = Package(
                         .product(name: "InlineSnapshotTesting", package: "swift-snapshot-testing"),
                         .product(name: "VaporTesting", package: "vapor"),
                         .target(name: "App"),
+                        .target(name: "BuildContract"),
                     ],
                     exclude: ["__Snapshots__", "Fixtures"],
                     swiftSettings: swiftSettings),
         .testTarget(name: "AuthenticationTests",
                     dependencies: [
                         .target(name: "Authentication"),
+                    ],
+                    swiftSettings: swiftSettings),
+        .testTarget(name: "BuildContractTests",
+                    dependencies: [
+                        .target(name: "BuildContract"),
                     ],
                     swiftSettings: swiftSettings),
         .testTarget(name: "S3StoreTests",
