@@ -14,7 +14,7 @@
         "mermaid": "^12.4.1",
         "normalize.css": "^8.0.1",
         "vega": "^6.4.0",
-        "vega-tooltip": "^1.1.0"
+        "vega-tooltip": "^1.1.1"
     },
     "devDependencies": {
         "esbuild": "^0.28.2",
