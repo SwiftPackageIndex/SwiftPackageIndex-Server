@@ -1,5 +1,5 @@
 {
-  "originHash" : "c0ff2f5b605d9f633efd54abb10ffd3c41da5c85e7e217d37a938f7d588483a5",
+  "originHash" : "2eaec4ed6daef8103fa5fcc633c29ff0db3dcda2d75f57c87d4d3f4ef2ec7377",
   "pins" : [
     {
       "identity" : "async-http-client",
@@ -251,6 +251,15 @@
       "state" : {
         "revision" : "3ed66ec536bc372360d7e3ec39a5e8b1870747ea",
         "version" : "6.5.2"
+      }
+    },
+    {
+      "identity" : "spi-spbs-contract",
+      "kind" : "remoteSourceControl",
+      "location" : "https://github.com/SwiftPackageIndex/spi-spbs-contract.git",
+      "state" : {
+        "revision" : "5ae291918eb259a23b8cfa4f8ec088ea6662eeb5",
+        "version" : "0.2.0"
       }
     },
     {
