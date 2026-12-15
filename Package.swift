@@ -124,7 +124,7 @@ var swiftSettings: [SwiftSetting] { [] }
 
 var spiSpbsContract: Package.Dependency {
     guard let path = Context.environment["SPI_SPBS_CONTRACT_PATH"], !path.isEmpty else {
-        return .package(url: "https://github.com/SwiftPackageIndex/spi-spbs-contract.git", from: "0.1.0")
+        return .package(url: "https://github.com/SwiftPackageIndex/spi-spbs-contract.git", from: "0.2.0")
     }
     return .package(path: path)
 }

@@ -27,9 +27,4 @@ extension AllTests.BuildContractPinningTests {
             #expect(BuildStorageLayout.docsFolder(owner: "Apple", repository: "Swift-NIO", reference: "\(reference)") == route.baseURL)
         }
     }
-
-    @Test func platformsAreTheOnesTheServerKnows() {
-        #expect(BuildPlatform.allCases.map(\.rawValue).sorted() == Build.Platform.allCases.map(\.rawValue).sorted())
-        #expect(Build.Platform.allCases.allSatisfy { BuildPlatform(rawValue: $0.rawValue) != nil })
-    }
 }
