@@ -38,6 +38,7 @@ let package = Package(
         .package(url: "https://github.com/SwiftPackageIndex/SPIManifest.git", from: "1.12.0"),
         .package(url: "https://github.com/SwiftPackageIndex/SemanticVersion.git", from: "0.3.0"),
         .package(url: "https://github.com/SwiftPackageIndex/ShellOut.git", from: "3.3.0"),
+        spiSpbsContract,
         .package(url: "https://github.com/SwiftPackageIndex/swift-package-manager.git", branch: "release/6.4.3"),
         .package(url: "https://github.com/pointfreeco/swift-custom-dump.git", from: "1.0.0"),
         .package(url: "https://github.com/pointfreeco/swift-dependencies", from: "1.8.0"),
@@ -101,6 +102,7 @@ let package = Package(
                         .product(name: "InlineSnapshotTesting", package: "swift-snapshot-testing"),
                         .product(name: "VaporTesting", package: "vapor"),
                         .target(name: "App"),
+                        .product(name: "BuildContract", package: "spi-spbs-contract"),
                     ],
                     exclude: ["__Snapshots__", "Fixtures"],
                     swiftSettings: swiftSettings),
@@ -119,3 +121,10 @@ let package = Package(
 )
 
 var swiftSettings: [SwiftSetting] { [] }
+
+var spiSpbsContract: Package.Dependency {
+    guard let path = Context.environment["SPI_SPBS_CONTRACT_PATH"], !path.isEmpty else {
+        return .package(url: "https://github.com/SwiftPackageIndex/spi-spbs-contract.git", from: "0.1.0")
+    }
+    return .package(path: path)
+}

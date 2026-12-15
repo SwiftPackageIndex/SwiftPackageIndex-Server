@@ -47,6 +47,7 @@ extension AllTests {
     @Suite struct AuthorControllerTests { }
     @Suite struct BadgeTests { }
     @Suite struct BlogActionsModelTests { }
+    @Suite struct BuildContractPinningTests { }
     @Suite struct BuildIndexModelTests { }
     @Suite struct BuildMonitorControllerTests { }
     @Suite struct BuildMonitorIndexModelTests { }
