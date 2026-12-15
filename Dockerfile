@@ -16,25 +16,49 @@
 # https://github.com/vapor/template-bare/blob/main/Dockerfile
 
 # ================================
+# Optional local spi-spbs-contract
+# ================================
+# By default the build resolves the contract package at its pinned tag. To build against a checkout instead,
+# pass `--build-context spi_spbs_contract_repo=<path>` together with
+# `--build-arg USE_LOCAL_SPI_SPBS_CONTRACT=true --build-arg SPI_SPBS_CONTRACT_PATH=/spi-spbs-contract`.
+ARG USE_LOCAL_SPI_SPBS_CONTRACT=false
+
+FROM scratch AS spi_spbs_contract_repo
+
+FROM scratch AS spi-spbs-contract-copy-false
+FROM scratch AS spi-spbs-contract-copy-true
+COPY --from=spi_spbs_contract_repo ./ /
+FROM spi-spbs-contract-copy-${USE_LOCAL_SPI_SPBS_CONTRACT} AS spi_spbs_contract_final_copy
+
+# ================================
 # Build image
 # ================================
 FROM registry.gitlab.com/saguaro1/spi-base:2.4.8 AS build
 ARG COMPILATION_MODE="release"
+ARG USE_LOCAL_SPI_SPBS_CONTRACT=false
+ARG SPI_SPBS_CONTRACT_PATH=""
+ENV SPI_SPBS_CONTRACT_PATH=${SPI_SPBS_CONTRACT_PATH}
 
 # Set up a build area
 WORKDIR /build
+
+COPY --from=spi_spbs_contract_final_copy / /spi-spbs-contract
 
 # First just resolve dependencies.
 # This creates a cached layer that can be reused
 # as long as your Package.swift/Package.resolved
 # files do not change.
 COPY ./Package.* ./
+# A path dependency has no revision to pin, and a stale remote pin would make SwiftPM fetch the tag instead of
+# using the local checkout, so the pins are dropped whenever the contract is local.
+RUN if [ "$USE_LOCAL_SPI_SPBS_CONTRACT" = "true" ]; then rm -f Package.resolved; fi
 RUN swift package resolve \
     $([ -f ./Package.resolved ] && echo "--force-resolved-versions" || true)
 
 
 # Copy entire repo into container
 COPY . .
+RUN if [ "$USE_LOCAL_SPI_SPBS_CONTRACT" = "true" ]; then rm -f Package.resolved; fi
 
 RUN mkdir /staging
 
