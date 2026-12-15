@@ -223,6 +223,8 @@ enum ConfigKeys {
     }
 
     enum Builds: ConfigSection {
+        case backend
+        case pipelineLimit
         case triggersEnabled
         case timeoutMinutes
         case triggerAllowList
@@ -232,6 +234,10 @@ enum ConfigKeys {
 
         var entry: ConfigEntry {
             switch self {
+                case .backend:
+                    .string("builds.backend", legacy: "BUILD_BACKEND", default: "gitlab")
+                case .pipelineLimit:
+                    .int("builds.pipelineLimit", legacy: "GITLAB_PIPELINE_LIMIT", default: Constants.defaultGitlabPipelineLimit)
                 case .triggersEnabled:
                     .bool("builds.triggersEnabled", legacy: "ALLOW_BUILD_TRIGGERS", default: Constants.defaultAllowBuildTriggering)
                 case .timeoutMinutes:
@@ -251,7 +257,6 @@ enum ConfigKeys {
         enum Gitlab: ConfigSection {
             case apiToken
             case pipelineToken
-            case pipelineLimit
             case projectId
             case runnerIds
 
@@ -261,8 +266,6 @@ enum ConfigKeys {
                         .string("builds.gitlab.apiToken", legacy: "GITLAB_API_TOKEN", secret: true)
                     case .pipelineToken:
                         .string("builds.gitlab.pipelineToken", legacy: "GITLAB_PIPELINE_TOKEN", secret: true)
-                    case .pipelineLimit:
-                        .int("builds.gitlab.pipelineLimit", legacy: "GITLAB_PIPELINE_LIMIT", default: Constants.defaultGitlabPipelineLimit)
                     case .projectId:
                         .int("builds.gitlab.projectId", legacy: "GITLAB_PROJECT_ID", default: 19564054)
                     case .runnerIds:
@@ -308,6 +311,35 @@ enum ConfigKeys {
         }
     }
 
+    enum Temporal: ConfigSection {
+        case host
+        case port
+        case namespace
+        case serverTaskQueue
+        case defaultBuildTaskQueue
+
+        var entry: ConfigEntry {
+            switch self {
+                case .host:
+                    .string("temporal.host", legacy: "TEMPORAL_HOST")
+                case .port:
+                    .int("temporal.port", legacy: "TEMPORAL_PORT", default: 7233)
+                case .namespace:
+                    .string("temporal.namespace", legacy: "TEMPORAL_NAMESPACE", default: "spi")
+                case .serverTaskQueue:
+                    .string("temporal.serverTaskQueue", legacy: "TEMPORAL_SERVER_TASK_QUEUE", default: "spi-server")
+                case .defaultBuildTaskQueue:
+                    .string("temporal.defaultBuildTaskQueue", legacy: "TEMPORAL_DEFAULT_BUILD_TASK_QUEUE", default: "spi-build")
+            }
+        }
+    }
+
+    static func buildTaskQueue(for platform: Build.Platform) -> ConfigEntry {
+        .string("temporal.buildTaskQueues.\(platform.rawValue)")
+    }
+
+    static let buildTaskQueues = Build.Platform.allCases.map(buildTaskQueue)
+
     static func failureMode(_ mode: EnvironmentClient.FailureMode) -> ConfigEntry {
         .double("failureMode.\(mode.rawValue)")
     }
@@ -317,7 +349,8 @@ enum ConfigKeys {
     static let all: [ConfigEntry] = Site.entries + Database.entries + Redis.entries + Auth.entries + Github.entries
         + Aws.entries + Aws.Buckets.entries + Aws.PresignedUrls.entries
         + Builds.entries + Builds.Gitlab.entries
-        + Social.entries + CollectionSigning.entries + Observability.entries + failureModes
+        + Social.entries + CollectionSigning.entries + Observability.entries
+        + Temporal.entries + buildTaskQueues + failureModes
 
     static var secretKeys: Set<String> { Set(all.filter(\.isSecret).map(\.key)) }
 }

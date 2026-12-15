@@ -35,6 +35,8 @@
     }
   },
   "builds": {
+    "backend": "gitlab",
+    "pipelineLimit": 200,
     "triggersEnabled": true,
     "timeoutMinutes": 10,
     "triggerAllowList": [],
@@ -42,9 +44,26 @@
     "latestSwiftVersionTriggerDownscaling": 1.0,
     "checkoutsDirectory": "",
     "gitlab": {
-      "pipelineLimit": 200,
       "projectId": 19564054,
       "runnerIds": []
+    }
+  },
+  "temporal": {
+    "host": "",
+    "port": 7233,
+    "namespace": "spi",
+    "serverTaskQueue": "spi-server",
+    "defaultBuildTaskQueue": "spi-build",
+    "buildTaskQueues": {
+      "android": "",
+      "ios": "",
+      "linux": "",
+      "macos-spm": "",
+      "macos-xcodebuild": "",
+      "tvos": "",
+      "visionos": "",
+      "wasm": "",
+      "watchos": ""
     }
   },
   "social": {
