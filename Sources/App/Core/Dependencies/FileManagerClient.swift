@@ -45,7 +45,7 @@ extension FileManagerClient: DependencyKey {
     static var liveValue: Self {
         .init(
             attributesOfItem: { try Foundation.FileManager.default.attributesOfItem(atPath: $0) },
-            checkoutsDirectory: { Environment.get("CHECKOUTS_DIR") ?? DirectoryConfiguration.detect().workingDirectory + "SPI-checkouts" },
+            checkoutsDirectory: { AppConfiguration.current.reader.string(ConfigKeys.Builds.checkoutsDirectory) ?? DirectoryConfiguration.detect().workingDirectory + "SPI-checkouts" },
             contents: { Foundation.FileManager.default.contents(atPath: $0) },
             contentsOfDirectory: { try Foundation.FileManager.default.contentsOfDirectory(atPath: $0) },
             createDirectory: { try Foundation.FileManager.default.createDirectory(atPath: $0, withIntermediateDirectories: $1, attributes: $2) },
