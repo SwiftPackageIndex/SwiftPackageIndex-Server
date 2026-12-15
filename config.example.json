@@ -55,15 +55,15 @@
     "serverTaskQueue": "spi-server",
     "defaultBuildTaskQueue": "spi-build",
     "buildTaskQueues": {
-      "android": "spi-build-android",
-      "ios": "spi-build-ios",
+      "android": "spi-build-linux",
+      "ios": "spi-build-mac",
       "linux": "spi-build-linux",
-      "macos-spm": "spi-build-macos-spm",
-      "macos-xcodebuild": "spi-build-macos-xcodebuild",
-      "tvos": "spi-build-tvos",
-      "visionos": "spi-build-visionos",
-      "wasm": "spi-build-wasm",
-      "watchos": "spi-build-watchos"
+      "macos-spm": "spi-build-mac",
+      "macos-xcodebuild": "spi-build-mac",
+      "tvos": "spi-build-mac",
+      "visionos": "spi-build-mac",
+      "wasm": "spi-build-linux",
+      "watchos": "spi-build-mac"
     }
   },
   "social": {

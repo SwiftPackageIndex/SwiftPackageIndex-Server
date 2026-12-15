@@ -140,15 +140,19 @@ extension AllTests.TemporalConfigurationTests {
         #expect(settings?.buildTaskQueue(for: "ios") == "macos-q")
     }
 
-    @Test func theExampleFileGivesEveryPlatformItsOwnQueue() throws {
+    @Test func theExampleFileSplitsThePlatformsAcrossAMacAndALinuxQueue() throws {
         let root = URL(fileURLWithPath: #filePath)
             .deletingLastPathComponent().deletingLastPathComponent().deletingLastPathComponent()
         let data = try Data(contentsOf: root.appendingPathComponent("config.example.json"))
         let json = try #require(try JSONSerialization.jsonObject(with: data) as? [String: Any])
         let temporal = try #require(json["temporal"] as? [String: Any])
         let queues = try #require(temporal["buildTaskQueues"] as? [String: String])
+        let mac = Set(["ios", "tvos", "visionos", "watchos", "macos-spm", "macos-xcodebuild"].compactMap { queues[$0] })
+        let linux = Set(["linux", "android", "wasm"].compactMap { queues[$0] })
         #expect(Set(queues.keys) == Set(Build.Platform.allCases.map(\.rawValue)))
-        #expect(queues.values.allSatisfy { !$0.isEmpty })
-        #expect(Set(queues.values).count == queues.count)
+        #expect(mac.count == 1)
+        #expect(linux.count == 1)
+        #expect(mac != linux)
+        #expect(mac.union(linux).allSatisfy { !$0.isEmpty })
     }
 }
