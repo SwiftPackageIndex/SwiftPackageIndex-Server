@@ -587,16 +587,13 @@ extension API.PackageController.GetRoute.Model {
         @Dependency(\.environment) var environment
 
         return .if(!hasTaggedReleases,
-                   .group(
-                    .p("This package has no tagged releases or pre-releases. In order for us to determine package compatibility, a release or pre-release tag is required."),
-                    .p(
-                        .text("Please refer to our "),
-                        .a(
-                            .href(ExternalURL.compatibilityTestingBlogpost),
-                            .text("Compatibility Testing Blogpost")
-                        ),
-                        .text(" for more details.")
-                    )
+                   .p(
+                    .text("This package has no tagged releases or pre-releases. To determine package compatibility, a release or pre-release tag is required. "),
+                    .a(
+                        .href(SiteURL.blogPost(.value("focusing-our-compatibility-testing-tagged-releases-and-swift-versions")).relativeURL()),
+                        "Learn more"
+                    ),
+                    .text(".")
                    ),
                    else: delayedProcessingExplainer(),
         )
