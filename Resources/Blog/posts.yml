@@ -201,8 +201,8 @@
   written_by: Dave Verwer
   published_at: 2026-10-14
   published: true
-- slug: compatibility-testing-building-tagged-releases-and-testing-with-swift-6-4-6-3-and-6-2
-  title: "Compatibility Testing: Building Tagged Releases and Testing with Swift 6.4, 6.3, and 6.2"
+- slug: focusing-our-compatibility-testing-tagged-releases-and-swift-versions
+  title: "Focusing Our Compatibility Testing: Tagged Releases and Swift Versions"
   summary: Swift Package Index compatibility testing now centers on tagged releases and the three latest versions of Swift, matching the Swift project’s guidance and paving the way for a public package registry.
   written_by: Dave Verwer
   published_at: 2026-12-09
