@@ -39,6 +39,7 @@ extension AllTests {
     @Suite struct API_PackageControllerTests { }
     @Suite struct API_PackageSchemaTests { }
     @Suite struct ApiTests { }
+    @Suite struct AppConfigurationTests { }
     @Suite struct AppEnvironmentTests { }
     @Suite struct AppTests { }
     @Suite struct ArrayExtensionTests { }

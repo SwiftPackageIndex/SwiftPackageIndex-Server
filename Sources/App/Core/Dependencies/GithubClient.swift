@@ -35,7 +35,7 @@ extension GithubClient: DependencyKey {
             fetchLicense: { owner, repo in await Github.fetchLicense(owner: owner, repository: repo) },
             fetchMetadata: { owner, repo throws(Github.Error) in try await Github.fetchMetadata(owner: owner, repository: repo) },
             fetchReadme: { owner, repo in await Github.fetchReadme(owner: owner, repository: repo) },
-            token: { Environment.get("GITHUB_TOKEN") }
+            token: { AppConfiguration.current.reader.string(ConfigKeys.Github.token) }
         )
     }
 }

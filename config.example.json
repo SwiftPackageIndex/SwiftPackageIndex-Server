@@ -1,0 +1,66 @@
+{
+  "site": {
+    "url": "http://localhost:8080",
+    "maintenanceMessage": "",
+    "hideStagingBanner": false,
+    "processingBuildBacklog": false,
+    "hideLatestSwiftVersionBuildData": false,
+    "deployment": "local"
+  },
+  "database": {
+    "host": "localhost",
+    "port": 5432,
+    "username": "spi_dev",
+    "name": "spi_dev",
+    "useTls": false,
+    "id": "local"
+  },
+  "redis": {
+    "host": "redis"
+  },
+  "aws": {
+    "region": "us-east-2",
+    "useIamRole": false,
+    "s3DirectAccess": false,
+    "buckets": {
+      "buildLogs": { "name": "", "region": "" },
+      "docs": { "name": "", "region": "" },
+      "docsInbox": { "name": "", "region": "" },
+      "readme": { "name": "", "region": "" }
+    },
+    "presignedUrls": {
+      "buildLogsEnabled": false,
+      "packageUploadEnabled": false,
+      "packageUploadExpirationSeconds": 86400
+    }
+  },
+  "builds": {
+    "triggersEnabled": true,
+    "timeoutMinutes": 10,
+    "triggerAllowList": [],
+    "triggerDownscaling": 1.0,
+    "latestSwiftVersionTriggerDownscaling": 1.0,
+    "checkoutsDirectory": "",
+    "gitlab": {
+      "pipelineLimit": 200,
+      "projectId": 19564054,
+      "runnerIds": []
+    }
+  },
+  "social": {
+    "postsEnabled": false
+  },
+  "observability": {
+    "metrics": {
+      "pushgatewayUrl": ""
+    }
+  },
+  "failureMode": {
+    "fetchMetadataFailed": 0.0,
+    "findOrCreateRepositoryFailed": 0.0,
+    "invalidURL": 0.0,
+    "noRepositoryMetadata": 0.0,
+    "repositorySaveFailed": 0.0,
+    "repositorySaveUniqueViolation": 0.0
+  }
+}

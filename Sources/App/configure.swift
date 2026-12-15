@@ -44,23 +44,14 @@ public func configure(_ app: Application, databaseHost: String? = nil, databaseP
     let maxConnectionsPerEventLoop = 3
 
     // Setup database connection
-    guard
-        let host = databaseHost ?? Environment.get("DATABASE_HOST"),
-        let port = databasePort ?? Environment.get("DATABASE_PORT").flatMap(Int.init),
-        let username = Environment.get("DATABASE_USERNAME"),
-        let password = Environment.get("DATABASE_PASSWORD"),
-        let database = Environment.get("DATABASE_NAME")
-    else {
-        let vars = ["DATABASE_HOST", "DATABASE_PORT", "DATABASE_USERNAME", "DATABASE_PASSWORD", "DATABASE_NAME"]
-            .map { "\($0) = \(Environment.get($0) ?? "unset")" }
-            .joined(separator: "\n")
-        app.logger.error("Incomplete DB configuration:\n\(vars)")
+    let reader = AppConfiguration.current.reader
+    guard let settings = DatabaseSettings.load(from: reader, host: databaseHost, port: databasePort) else {
+        app.logger.error("Incomplete DB configuration:\n\(DatabaseSettings.describeMissing(from: reader))")
         throw Abort(.internalServerError)
     }
 
-    let useTLS = Environment.get("DATABASE_USE_TLS").flatMap(\.asBool) ?? false
-    let tlsConfig: PostgresConnection.Configuration.TLS = useTLS ? .require(try .init(configuration: .clientDefault)) : .disable
-    let dbConfig = SQLPostgresConfiguration(hostname: host, port: port, username: username, password: password, database: database, tls: tlsConfig)
+    let tlsConfig: PostgresConnection.Configuration.TLS = settings.useTLS ? .require(try .init(configuration: .clientDefault)) : .disable
+    let dbConfig = SQLPostgresConfiguration(hostname: settings.host, port: settings.port, username: settings.username, password: settings.password, database: settings.name, tls: tlsConfig)
     app.databases.use(.postgres(configuration: dbConfig,
                                 maxConnectionsPerEventLoop: maxConnectionsPerEventLoop,
                                 // See https://github.com/SwiftPackageIndex/SwiftPackageIndex-Server/issues/2227
