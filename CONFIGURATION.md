@@ -30,8 +30,9 @@ for either backend.
 | `temporal.defaultBuildTaskQueue` | `spi-build` | `TEMPORAL_DEFAULT_BUILD_TASK_QUEUE` |
 | `temporal.buildTaskQueues.<platform>` | the default build queue | none, a file key only |
 
-`temporal.buildTaskQueues` maps a platform name (`ios`, `linux`, ...) to the task queue its builds go to. A
-platform with no entry, or a blank one, uses `temporal.defaultBuildTaskQueue`.
+`temporal.buildTaskQueues` maps a platform name (`ios`, `linux`, ...) to the task queue its builds go to, for
+example `"ios": "spi-build-ios"`; `config.example.json` shows one queue per platform. A platform with no entry,
+or a blank one, uses `temporal.defaultBuildTaskQueue`.
 
 ## Why files rather than environment variables
 

@@ -139,4 +139,16 @@ extension AllTests.TemporalConfigurationTests {
         #expect(EnvironmentClient.live(configuration: { configuration }).buildBackend() == .temporal)
         #expect(settings?.buildTaskQueue(for: "ios") == "macos-q")
     }
+
+    @Test func theExampleFileGivesEveryPlatformItsOwnQueue() throws {
+        let root = URL(fileURLWithPath: #filePath)
+            .deletingLastPathComponent().deletingLastPathComponent().deletingLastPathComponent()
+        let data = try Data(contentsOf: root.appendingPathComponent("config.example.json"))
+        let json = try #require(try JSONSerialization.jsonObject(with: data) as? [String: Any])
+        let temporal = try #require(json["temporal"] as? [String: Any])
+        let queues = try #require(temporal["buildTaskQueues"] as? [String: String])
+        #expect(Set(queues.keys) == Set(Build.Platform.allCases.map(\.rawValue)))
+        #expect(queues.values.allSatisfy { !$0.isEmpty })
+        #expect(Set(queues.values).count == queues.count)
+    }
 }
