@@ -36,8 +36,8 @@ struct DatabaseSettings: Equatable {
     }
 
     static func describeMissing(from reader: ConfigReader) -> String {
-        [ConfigKeys.Database.host, ConfigKeys.Database.port, ConfigKeys.Database.username,
-         ConfigKeys.Database.password, ConfigKeys.Database.name]
+        [ConfigKeys.Database.host, .port, .username, .password, .name]
+            .map(\.entry)
             .map { "\($0.legacyEnvName ?? $0.key) = \(describe($0, reader: reader))" }
             .joined(separator: "\n")
     }

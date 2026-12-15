@@ -48,137 +48,264 @@ struct ConfigEntry: Sendable, Hashable {
 }
 
 
+protocol ConfigSection: CaseIterable {
+    var entry: ConfigEntry { get }
+}
+
+
+extension ConfigSection {
+    static var entries: [ConfigEntry] { allCases.map(\.entry) }
+}
+
+
 enum ConfigKeys {
 
-    enum Site {
-        static let url = ConfigEntry.string("site.url", legacy: "SITE_URL", default: "http://localhost:8080")
-        static let maintenanceMessage = ConfigEntry.string("site.maintenanceMessage", legacy: "MAINTENANCE_MESSAGE")
-        static let hideStagingBanner = ConfigEntry.bool("site.hideStagingBanner", legacy: "HIDE_STAGING_BANNER",
-                                                        default: Constants.defaultHideStagingBanner)
-        static let processingBuildBacklog = ConfigEntry.bool("site.processingBuildBacklog", legacy: "PROCESSING_BUILD_BACKLOG", default: false)
-        static let hideLatestSwiftVersionBuildData = ConfigEntry.bool("site.hideLatestSwiftVersionBuildData",
-                                                                      legacy: "HIDE_LATEST_SWIFT_VERSION_BUILD_DATA", default: false)
-        static let deployment = ConfigEntry.string("site.deployment", legacy: "DEPLOYMENT")
+    enum Site: ConfigSection {
+        case url
+        case maintenanceMessage
+        case hideStagingBanner
+        case processingBuildBacklog
+        case hideLatestSwiftVersionBuildData
+        case deployment
 
-        static let all = [url, maintenanceMessage, hideStagingBanner, processingBuildBacklog,
-                          hideLatestSwiftVersionBuildData, deployment]
+        var entry: ConfigEntry {
+            switch self {
+                case .url:
+                    .string("site.url", legacy: "SITE_URL", default: "http://localhost:8080")
+                case .maintenanceMessage:
+                    .string("site.maintenanceMessage", legacy: "MAINTENANCE_MESSAGE")
+                case .hideStagingBanner:
+                    .bool("site.hideStagingBanner", legacy: "HIDE_STAGING_BANNER", default: Constants.defaultHideStagingBanner)
+                case .processingBuildBacklog:
+                    .bool("site.processingBuildBacklog", legacy: "PROCESSING_BUILD_BACKLOG", default: false)
+                case .hideLatestSwiftVersionBuildData:
+                    .bool("site.hideLatestSwiftVersionBuildData", legacy: "HIDE_LATEST_SWIFT_VERSION_BUILD_DATA", default: false)
+                case .deployment:
+                    .string("site.deployment", legacy: "DEPLOYMENT")
+            }
+        }
     }
 
-    enum Database {
-        static let host = ConfigEntry.string("database.host", legacy: "DATABASE_HOST")
-        static let port = ConfigEntry.int("database.port", legacy: "DATABASE_PORT")
-        static let username = ConfigEntry.string("database.username", legacy: "DATABASE_USERNAME")
-        static let password = ConfigEntry.string("database.password", legacy: "DATABASE_PASSWORD", secret: true)
-        static let name = ConfigEntry.string("database.name", legacy: "DATABASE_NAME")
-        static let useTls = ConfigEntry.bool("database.useTls", legacy: "DATABASE_USE_TLS", default: false)
-        static let id = ConfigEntry.string("database.id", legacy: "DATABASE_ID")
+    enum Database: ConfigSection {
+        case host
+        case port
+        case username
+        case password
+        case name
+        case useTls
+        case id
 
-        static let all = [host, port, username, password, name, useTls, id]
+        var entry: ConfigEntry {
+            switch self {
+                case .host:
+                    .string("database.host", legacy: "DATABASE_HOST")
+                case .port:
+                    .int("database.port", legacy: "DATABASE_PORT")
+                case .username:
+                    .string("database.username", legacy: "DATABASE_USERNAME")
+                case .password:
+                    .string("database.password", legacy: "DATABASE_PASSWORD", secret: true)
+                case .name:
+                    .string("database.name", legacy: "DATABASE_NAME")
+                case .useTls:
+                    .bool("database.useTls", legacy: "DATABASE_USE_TLS", default: false)
+                case .id:
+                    .string("database.id", legacy: "DATABASE_ID")
+            }
+        }
     }
 
-    enum Redis {
-        static let host = ConfigEntry.string("redis.host", legacy: "REDIS_HOST", default: "redis")
+    enum Redis: ConfigSection {
+        case host
 
-        static let all = [host]
+        var entry: ConfigEntry {
+            switch self {
+                case .host:
+                    .string("redis.host", legacy: "REDIS_HOST", default: "redis")
+            }
+        }
     }
 
-    enum Auth {
-        static let apiSigningKey = ConfigEntry.string("auth.apiSigningKey", legacy: "API_SIGNING_KEY", secret: true)
-        static let builderToken = ConfigEntry.string("auth.builderToken", legacy: "BUILDER_TOKEN", secret: true)
+    enum Auth: ConfigSection {
+        case apiSigningKey
+        case builderToken
 
-        static let all = [apiSigningKey, builderToken]
+        var entry: ConfigEntry {
+            switch self {
+                case .apiSigningKey:
+                    .string("auth.apiSigningKey", legacy: "API_SIGNING_KEY", secret: true)
+                case .builderToken:
+                    .string("auth.builderToken", legacy: "BUILDER_TOKEN", secret: true)
+            }
+        }
     }
 
-    enum Github {
-        static let token = ConfigEntry.string("github.token", legacy: "GITHUB_TOKEN", secret: true)
+    enum Github: ConfigSection {
+        case token
 
-        static let all = [token]
+        var entry: ConfigEntry {
+            switch self {
+                case .token:
+                    .string("github.token", legacy: "GITHUB_TOKEN", secret: true)
+            }
+        }
     }
 
-    enum Aws {
-        static let region = ConfigEntry.string("aws.region", legacy: "AWS_REGION")
-        static let accessKeyId = ConfigEntry.string("aws.accessKeyId", legacy: "AWS_ACCESS_KEY_ID", secret: true)
-        static let secretAccessKey = ConfigEntry.string("aws.secretAccessKey", legacy: "AWS_SECRET_ACCESS_KEY", secret: true)
-        static let useIamRole = ConfigEntry.bool("aws.useIamRole", legacy: "AWS_USE_IAM_ROLE", default: false)
-        static let s3DirectAccess = ConfigEntry.bool("aws.s3DirectAccess", legacy: "AWS_S3_DIRECT_ACCESS", default: false)
+    enum Aws: ConfigSection {
+        case region
+        case accessKeyId
+        case secretAccessKey
+        case useIamRole
+        case s3DirectAccess
 
-        struct Bucket {
-            let name: ConfigEntry
-            let region: ConfigEntry
-
-            fileprivate init(key: String, legacy: String) {
-                name = .string("aws.buckets.\(key).name", legacy: "AWS_\(legacy)_BUCKET")
-                region = .string("aws.buckets.\(key).region", legacy: "AWS_\(legacy)_BUCKET_REGION")
+        var entry: ConfigEntry {
+            switch self {
+                case .region:
+                    .string("aws.region", legacy: "AWS_REGION")
+                case .accessKeyId:
+                    .string("aws.accessKeyId", legacy: "AWS_ACCESS_KEY_ID", secret: true)
+                case .secretAccessKey:
+                    .string("aws.secretAccessKey", legacy: "AWS_SECRET_ACCESS_KEY", secret: true)
+                case .useIamRole:
+                    .bool("aws.useIamRole", legacy: "AWS_USE_IAM_ROLE", default: false)
+                case .s3DirectAccess:
+                    .bool("aws.s3DirectAccess", legacy: "AWS_S3_DIRECT_ACCESS", default: false)
             }
         }
 
-        enum Buckets {
-            static let buildLogs = Bucket(key: "buildLogs", legacy: "BUILD_LOGS")
-            static let docs = Bucket(key: "docs", legacy: "DOCS")
-            static let docsInbox = Bucket(key: "docsInbox", legacy: "DOCS_INBOX")
-            static let readme = Bucket(key: "readme", legacy: "README")
+        enum Buckets: CaseIterable {
+            case buildLogs
+            case docs
+            case docsInbox
+            case readme
 
-            static let all = [buildLogs, docs, docsInbox, readme].flatMap { [$0.name, $0.region] }
+            var name: ConfigEntry { .string("aws.buckets.\(key).name", legacy: "AWS_\(legacyInfix)_BUCKET") }
+            var region: ConfigEntry { .string("aws.buckets.\(key).region", legacy: "AWS_\(legacyInfix)_BUCKET_REGION") }
+
+            static var entries: [ConfigEntry] { allCases.flatMap { [$0.name, $0.region] } }
+
+            private var key: String {
+                switch self {
+                    case .buildLogs: "buildLogs"
+                    case .docs: "docs"
+                    case .docsInbox: "docsInbox"
+                    case .readme: "readme"
+                }
+            }
+
+            private var legacyInfix: String {
+                switch self {
+                    case .buildLogs: "BUILD_LOGS"
+                    case .docs: "DOCS"
+                    case .docsInbox: "DOCS_INBOX"
+                    case .readme: "README"
+                }
+            }
         }
 
-        enum PresignedUrls {
-            static let buildLogsEnabled = ConfigEntry.bool("aws.presignedUrls.buildLogsEnabled",
-                                                           legacy: "ENABLE_BUILD_LOGS_PRESIGNED_URLS", default: false)
-            static let packageUploadEnabled = ConfigEntry.bool("aws.presignedUrls.packageUploadEnabled",
-                                                               legacy: "ENABLE_PACKAGE_UPLOAD_PRESIGNED_URLS", default: false)
-            static let packageUploadExpirationSeconds = ConfigEntry.int("aws.presignedUrls.packageUploadExpirationSeconds",
-                                                                        legacy: "PACKAGE_UPLOAD_PRESIGNED_URL_EXPIRATION", default: 86400)
+        enum PresignedUrls: ConfigSection {
+            case buildLogsEnabled
+            case packageUploadEnabled
+            case packageUploadExpirationSeconds
 
-            static let all = [buildLogsEnabled, packageUploadEnabled, packageUploadExpirationSeconds]
+            var entry: ConfigEntry {
+                switch self {
+                    case .buildLogsEnabled:
+                        .bool("aws.presignedUrls.buildLogsEnabled", legacy: "ENABLE_BUILD_LOGS_PRESIGNED_URLS", default: false)
+                    case .packageUploadEnabled:
+                        .bool("aws.presignedUrls.packageUploadEnabled", legacy: "ENABLE_PACKAGE_UPLOAD_PRESIGNED_URLS", default: false)
+                    case .packageUploadExpirationSeconds:
+                        .int("aws.presignedUrls.packageUploadExpirationSeconds",
+                             legacy: "PACKAGE_UPLOAD_PRESIGNED_URL_EXPIRATION", default: 86400)
+                }
+            }
+        }
+    }
+
+    enum Builds: ConfigSection {
+        case triggersEnabled
+        case timeoutMinutes
+        case triggerAllowList
+        case triggerDownscaling
+        case latestSwiftVersionTriggerDownscaling
+        case checkoutsDirectory
+
+        var entry: ConfigEntry {
+            switch self {
+                case .triggersEnabled:
+                    .bool("builds.triggersEnabled", legacy: "ALLOW_BUILD_TRIGGERS", default: Constants.defaultAllowBuildTriggering)
+                case .timeoutMinutes:
+                    .int("builds.timeoutMinutes", legacy: "BUILD_TIMEOUT", default: 10)
+                case .triggerAllowList:
+                    .stringArray("builds.triggerAllowList", legacy: "BUILD_TRIGGER_ALLOW_LIST")
+                case .triggerDownscaling:
+                    .double("builds.triggerDownscaling", legacy: "BUILD_TRIGGER_DOWNSCALING", default: 1.0)
+                case .latestSwiftVersionTriggerDownscaling:
+                    .double("builds.latestSwiftVersionTriggerDownscaling",
+                            legacy: "BUILD_TRIGGER_LATEST_SWIFT_VERSION_DOWNSCALING", default: 1.0)
+                case .checkoutsDirectory:
+                    .string("builds.checkoutsDirectory", legacy: "CHECKOUTS_DIR")
+            }
         }
 
-        static let all = [region, accessKeyId, secretAccessKey, useIamRole, s3DirectAccess]
-            + Buckets.all + PresignedUrls.all
-    }
+        enum Gitlab: ConfigSection {
+            case apiToken
+            case pipelineToken
+            case pipelineLimit
+            case projectId
+            case runnerIds
 
-    enum Builds {
-        static let triggersEnabled = ConfigEntry.bool("builds.triggersEnabled", legacy: "ALLOW_BUILD_TRIGGERS",
-                                                      default: Constants.defaultAllowBuildTriggering)
-        static let timeoutMinutes = ConfigEntry.int("builds.timeoutMinutes", legacy: "BUILD_TIMEOUT", default: 10)
-        static let triggerAllowList = ConfigEntry.stringArray("builds.triggerAllowList", legacy: "BUILD_TRIGGER_ALLOW_LIST")
-        static let triggerDownscaling = ConfigEntry.double("builds.triggerDownscaling", legacy: "BUILD_TRIGGER_DOWNSCALING", default: 1.0)
-        static let latestSwiftVersionTriggerDownscaling = ConfigEntry.double(
-            "builds.latestSwiftVersionTriggerDownscaling", legacy: "BUILD_TRIGGER_LATEST_SWIFT_VERSION_DOWNSCALING", default: 1.0)
-        static let checkoutsDirectory = ConfigEntry.string("builds.checkoutsDirectory", legacy: "CHECKOUTS_DIR")
-
-        enum Gitlab {
-            static let apiToken = ConfigEntry.string("builds.gitlab.apiToken", legacy: "GITLAB_API_TOKEN", secret: true)
-            static let pipelineToken = ConfigEntry.string("builds.gitlab.pipelineToken", legacy: "GITLAB_PIPELINE_TOKEN", secret: true)
-            static let pipelineLimit = ConfigEntry.int("builds.gitlab.pipelineLimit", legacy: "GITLAB_PIPELINE_LIMIT",
-                                                       default: Constants.defaultGitlabPipelineLimit)
-            static let projectId = ConfigEntry.int("builds.gitlab.projectId", legacy: "GITLAB_PROJECT_ID", default: 19564054)
-            static let runnerIds = ConfigEntry.stringArray("builds.gitlab.runnerIds", legacy: "RUNNER_IDS")
-
-            static let all = [apiToken, pipelineToken, pipelineLimit, projectId, runnerIds]
+            var entry: ConfigEntry {
+                switch self {
+                    case .apiToken:
+                        .string("builds.gitlab.apiToken", legacy: "GITLAB_API_TOKEN", secret: true)
+                    case .pipelineToken:
+                        .string("builds.gitlab.pipelineToken", legacy: "GITLAB_PIPELINE_TOKEN", secret: true)
+                    case .pipelineLimit:
+                        .int("builds.gitlab.pipelineLimit", legacy: "GITLAB_PIPELINE_LIMIT", default: Constants.defaultGitlabPipelineLimit)
+                    case .projectId:
+                        .int("builds.gitlab.projectId", legacy: "GITLAB_PROJECT_ID", default: 19564054)
+                    case .runnerIds:
+                        .stringArray("builds.gitlab.runnerIds", legacy: "RUNNER_IDS")
+                }
+            }
         }
-
-        static let all = [triggersEnabled, timeoutMinutes, triggerAllowList, triggerDownscaling,
-                          latestSwiftVersionTriggerDownscaling, checkoutsDirectory] + Gitlab.all
     }
 
-    enum Social {
-        static let postsEnabled = ConfigEntry.bool("social.postsEnabled", legacy: "ALLOW_SOCIAL_POSTS",
-                                                   default: Constants.defaultAllowSocialPosts)
-        static let mastodonAccessToken = ConfigEntry.string("social.mastodon.accessToken", legacy: "MASTODON_ACCESS_TOKEN", secret: true)
+    enum Social: ConfigSection {
+        case postsEnabled
+        case mastodonAccessToken
 
-        static let all = [postsEnabled, mastodonAccessToken]
+        var entry: ConfigEntry {
+            switch self {
+                case .postsEnabled:
+                    .bool("social.postsEnabled", legacy: "ALLOW_SOCIAL_POSTS", default: Constants.defaultAllowSocialPosts)
+                case .mastodonAccessToken:
+                    .string("social.mastodon.accessToken", legacy: "MASTODON_ACCESS_TOKEN", secret: true)
+            }
+        }
     }
 
-    enum CollectionSigning {
-        static let privateKey = ConfigEntry.string("collectionSigning.privateKey", legacy: "COLLECTION_SIGNING_PRIVATE_KEY", secret: true)
+    enum CollectionSigning: ConfigSection {
+        case privateKey
 
-        static let all = [privateKey]
+        var entry: ConfigEntry {
+            switch self {
+                case .privateKey:
+                    .string("collectionSigning.privateKey", legacy: "COLLECTION_SIGNING_PRIVATE_KEY", secret: true)
+            }
+        }
     }
 
-    enum Observability {
-        static let pushgatewayUrl = ConfigEntry.string("observability.metrics.pushgatewayUrl", legacy: "METRICS_PUSHGATEWAY_URL")
+    enum Observability: ConfigSection {
+        case pushgatewayUrl
 
-        static let all = [pushgatewayUrl]
+        var entry: ConfigEntry {
+            switch self {
+                case .pushgatewayUrl:
+                    .string("observability.metrics.pushgatewayUrl", legacy: "METRICS_PUSHGATEWAY_URL")
+            }
+        }
     }
 
     static func failureMode(_ mode: EnvironmentClient.FailureMode) -> ConfigEntry {
@@ -187,8 +314,10 @@ enum ConfigKeys {
 
     static let failureModes = EnvironmentClient.FailureMode.allCases.map(failureMode)
 
-    static let all: [ConfigEntry] = Site.all + Database.all + Redis.all + Auth.all + Github.all + Aws.all
-        + Builds.all + Social.all + CollectionSigning.all + Observability.all + failureModes
+    static let all: [ConfigEntry] = Site.entries + Database.entries + Redis.entries + Auth.entries + Github.entries
+        + Aws.entries + Aws.Buckets.entries + Aws.PresignedUrls.entries
+        + Builds.entries + Builds.Gitlab.entries
+        + Social.entries + CollectionSigning.entries + Observability.entries + failureModes
 
     static var secretKeys: Set<String> { Set(all.filter(\.isSecret).map(\.key)) }
 }

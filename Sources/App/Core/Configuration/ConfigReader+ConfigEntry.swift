@@ -44,6 +44,16 @@ extension ConfigReader {
 }
 
 
+extension ConfigReader {
+
+    func string(_ section: some ConfigSection) -> String? { string(section.entry) }
+    func int(_ section: some ConfigSection) -> Int? { int(section.entry) }
+    func double(_ section: some ConfigSection) -> Double? { double(section.entry) }
+    func bool(_ section: some ConfigSection) -> Bool? { bool(section.entry) }
+    func stringArray(_ section: some ConfigSection) -> [String]? { stringArray(section.entry) }
+}
+
+
 private extension ConfigContent {
     var stringValue: String? { if case let .string(value) = self { value } else { nil } }
     var intValue: Int? { if case let .int(value) = self { value } else { nil } }
