@@ -50,6 +50,7 @@
   },
   "temporal": {
     "host": "",
+    "uiUrl": "",
     "port": 7233,
     "namespace": "spi",
     "serverTaskQueue": "spi-server",

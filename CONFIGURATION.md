@@ -24,6 +24,7 @@ for either backend.
 | Key | Default | Environment variable |
 | --- | --- | --- |
 | `temporal.host` | none; Temporal is off without it | `TEMPORAL_HOST` |
+| `temporal.uiUrl` | none; the Temporal Web UI's address, used for the link on each build | `TEMPORAL_UI_URL` |
 | `temporal.port` | `7233` | `TEMPORAL_PORT` |
 | `temporal.namespace` | `spi` | `TEMPORAL_NAMESPACE` |
 | `temporal.serverTaskQueue` | `spi-server` | `TEMPORAL_SERVER_TASK_QUEUE` |
