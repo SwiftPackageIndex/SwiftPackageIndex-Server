@@ -26,6 +26,7 @@ extension AllTests.AppConfigurationTests {
         AppConfiguration.environmentOnly(environment).reader
     }
 
+    @discardableResult
     private func withConfigFiles<T>(
         _ files: [(name: String, contents: String)],
         operation: ([String]) async throws -> T
