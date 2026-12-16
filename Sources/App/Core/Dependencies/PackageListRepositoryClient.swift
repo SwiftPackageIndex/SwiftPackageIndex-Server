@@ -30,13 +30,19 @@ extension PackageListRepositoryClient: DependencyKey {
     static var liveValue: PackageListRepositoryClient {
         .init(
             fetchPackageList: { client in
-                try await client
+                @Dependency(\.environment) var environment
+                let configured = environment.packageListUrls()
+                guard configured.isEmpty else { return configured }
+                return try await client
                     .get(Constants.packageListUri)
                     .content
                     .decode([String].self, using: JSONDecoder())
                     .compactMap(URL.init(string:))
             },
             fetchPackageDenyList: { client in
+                @Dependency(\.environment) var environment
+                guard environment.packageListUrls().isEmpty else { return [] }
+
                 struct DeniedPackage: Decodable {
                     var packageUrl: String
 
@@ -59,7 +65,9 @@ extension PackageListRepositoryClient: DependencyKey {
                     .decode([URL].self, using: JSONDecoder())
             },
             fetchCustomCollections: { client in
-                try await client
+                @Dependency(\.environment) var environment
+                guard environment.packageListUrls().isEmpty else { return [] }
+                return try await client
                     .get(Constants.customCollectionsUri)
                     .content
                     .decode([CustomCollection.Details].self, using: JSONDecoder())

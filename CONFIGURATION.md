@@ -15,6 +15,17 @@ The files default to `/etc/spi/config.json` and `/etc/spi/secrets.json`. Set `CO
 
 `config.example.json` and `secrets.example.json` list every key. `secrets.json` holds the keys marked secret in `ConfigKeys`, and a test keeps both examples in sync with the catalog.
 
+## A short package list for local development
+
+`packageList.urls` (`PACKAGE_LIST_URLS`, a JSON array in the environment) is a list of package URLs. When it is
+not empty, `reconcile` uses it as the whole package list instead of fetching the public one from GitHub, with no
+deny list and no custom collections, and nothing else about the pipeline changes: `ingest`, `analyze` and the
+build trigger then work on those packages as they would on the full list. Leave it empty or unset to use the
+public list.
+
+`reconcile` makes the database match the list, so it **deletes any package that is not in it**. That is what
+you want for a short local list, and not for a database you care about.
+
 ## Why files rather than environment variables
 
 - **Environment variables leak.** They show up in process listings and crash or debug dumps, and every child process inherits them. The server shells out to `git` and other tools, and each of them receives every secret.

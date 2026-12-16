@@ -65,6 +65,7 @@ struct EnvironmentClient {
     var maintenanceMessage: @Sendable () -> String?
     var mastodonCredentials: @Sendable () -> Mastodon.Credentials?
     var metricsPushGatewayUrl: @Sendable () -> String?
+    var packageListUrls: @Sendable () -> [URL] = { unimplemented("packageListUrls"); return [] }
     var processingBuildBacklog: @Sendable () -> Bool = { unimplemented("processingBuildBacklog"); return false }
     var random: @Sendable (_ range: ClosedRange<Double>) -> Double = { unimplemented("random"); return Double.random(in: $0) }
 
@@ -163,6 +164,7 @@ extension EnvironmentClient: DependencyKey {
                     .map(Mastodon.Credentials.init(accessToken:))
             },
             metricsPushGatewayUrl: { reader().string(ConfigKeys.Observability.pushgatewayUrl) },
+            packageListUrls: { (reader().stringArray(ConfigKeys.PackageList.urls) ?? []).compactMap(URL.init(string:)) },
             processingBuildBacklog: { reader().bool(ConfigKeys.Site.processingBuildBacklog) ?? false },
             random: { range in Double.random(in: range) },
             redisHostname: {
@@ -205,6 +207,7 @@ extension EnvironmentClient: TestDependencyKey {
         // mechanism for a few heavily used dependencies at the moment.
         var mock = Self()
         mock.appVersion = { "test" }
+        mock.packageListUrls = { [] }
         mock.current = { .development }
         mock.deployment = { nil }
         mock.hideLatestSwiftVersionBuildData = { false }

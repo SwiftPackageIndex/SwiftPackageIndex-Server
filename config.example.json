@@ -50,6 +50,9 @@
   "social": {
     "postsEnabled": false
   },
+  "packageList": {
+    "urls": []
+  },
   "observability": {
     "metrics": {
       "pushgatewayUrl": ""
