@@ -49,6 +49,9 @@ COPY --from=spi_spbs_contract_final_copy / /spi-spbs-contract
 # as long as your Package.swift/Package.resolved
 # files do not change.
 COPY ./Package.* ./
+# macOS and Linux resolve to different graphs (OpenCombine is only a Linux dependency), so Linux builds
+# read Package.resolved.linux. scripts/update-package-resolved.sh keeps the two in step.
+RUN if [ -f Package.resolved.linux ]; then cp Package.resolved.linux Package.resolved; fi
 # A path dependency has no revision to pin, and a stale remote pin would make SwiftPM fetch the tag instead of
 # using the local checkout, so the pins are dropped whenever the contract is local.
 RUN if [ "$USE_LOCAL_SPI_SPBS_CONTRACT" = "true" ]; then rm -f Package.resolved; fi
@@ -58,6 +61,7 @@ RUN swift package resolve \
 
 # Copy entire repo into container
 COPY . .
+RUN if [ -f Package.resolved.linux ]; then cp Package.resolved.linux Package.resolved; fi
 RUN if [ "$USE_LOCAL_SPI_SPBS_CONTRACT" = "true" ]; then rm -f Package.resolved; fi
 
 RUN mkdir /staging

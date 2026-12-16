@@ -50,6 +50,21 @@ If you have an existing server project, make sure parallel testing is enable for
 
 ![A screenshot of Xcode's test plan editor showing the parallelization options.](.readme-images/test-plan-options.png)
 
+### Updating dependencies
+
+There are two resolved files: `Package.resolved` is what SwiftPM resolves on macOS, and `Package.resolved.linux` is what it
+resolves on Linux. They differ because some dependencies are platform specific (`combine-schedulers` only needs OpenCombine on
+Linux), and a macOS resolve silently drops those pins. The Docker build reads `Package.resolved.linux`. Do not edit either by
+hand, and do not commit a `Package.resolved` that `swift build` rewrote without running:
+
+```
+./scripts/update-package-resolved.sh            # re-resolve both, keeping the pins
+./scripts/update-package-resolved.sh --update   # move every dependency to its newest allowed version
+```
+
+The second file is resolved in a throwaway container from the image the Dockerfile builds in (it needs Docker running and a
+login to `registry.gitlab.com`). A test fails when the Linux file lacks a pin the macOS file has.
+
 ### Setup the Front End
 
 Once the back end is set up and the server is running, the next step is to set up the front end to serve the CSS and JavaScript. We use [esbuild](https://esbuild.github.io) to build our front end files. However, you do not need to install Node or any other tools locally unless you are doing extensive work with the front-end files in this project. For small changes or to get started with front-end changes in this project, use our Docker-based scripts.

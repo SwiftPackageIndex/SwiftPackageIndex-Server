@@ -97,6 +97,7 @@ extension AllTests {
     @Suite struct PackageInfoTests { }
     @Suite struct PackageReadmeModelTests { }
     @Suite(.dependency(\.timeZone, .utc)) struct PackageReleasesModelTests { }
+    @Suite struct PackageResolvedTests { }
     @Suite struct PackageResultTests { }
     @Suite struct PackageTests { }
     @Suite struct PipelineTests { }
