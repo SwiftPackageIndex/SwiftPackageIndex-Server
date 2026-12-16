@@ -15,6 +15,27 @@ The files default to `/etc/spi/config.json` and `/etc/spi/secrets.json`. Set `CO
 
 `config.example.json` and `secrets.example.json` list every key. `secrets.json` holds the keys marked secret in `ConfigKeys`, and a test keeps both examples in sync with the catalog.
 
+## Build backend and Temporal
+
+`builds.backend` (`BUILD_BACKEND`) chooses where builds run: `gitlab` (the default, and what an unknown value
+falls back to) or `temporal`. `builds.pipelineLimit` (`GITLAB_PIPELINE_LIMIT`) is the limit on pending builds
+for either backend.
+
+| Key | Default | Environment variable |
+| --- | --- | --- |
+| `temporal.host` | none; Temporal is off without it | `TEMPORAL_HOST` |
+| `temporal.port` | `7233` | `TEMPORAL_PORT` |
+| `temporal.namespace` | `spi` | `TEMPORAL_NAMESPACE` |
+| `temporal.serverTaskQueue` | `spi-server` | `TEMPORAL_SERVER_TASK_QUEUE` |
+| `temporal.defaultBuildTaskQueue` | `spi-build` | `TEMPORAL_DEFAULT_BUILD_TASK_QUEUE` |
+| `temporal.buildTaskQueues.<platform>` | the default build queue | none, a file key only |
+
+`temporal.buildTaskQueues` maps a platform name (`ios`, `linux`, ...) to the task queue its builds go to.
+Platforms can share a queue, so the queues usually follow where a build executes: `config.example.json` sends
+the Apple platforms to `spi-build-mac` and `linux`, `android` and `wasm` to `spi-build-linux`, so each pool of
+workers can be watched and scaled on its own. A platform with no entry, or a blank one, uses
+`temporal.defaultBuildTaskQueue`. A platform added to `Build.Platform` gets its key automatically.
+
 ## A short package list for local development
 
 `packageList.urls` (`PACKAGE_LIST_URLS`, a JSON array in the environment) is a list of package URLs. When it is
