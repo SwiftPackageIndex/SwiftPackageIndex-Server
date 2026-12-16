@@ -63,7 +63,7 @@ hand, and do not commit a `Package.resolved` that `swift build` rewrote without 
 ```
 
 The second file is resolved in a throwaway container from the image the Dockerfile builds in (it needs Docker running and a
-login to `registry.gitlab.com`). A test fails when the Linux file lacks a pin the macOS file has.
+login to `registry.gitlab.com`).
 
 ### Setup the Front End
 
