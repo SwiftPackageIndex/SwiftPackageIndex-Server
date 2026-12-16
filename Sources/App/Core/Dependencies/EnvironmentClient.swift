@@ -43,6 +43,7 @@ struct EnvironmentClient {
     var awsUseIamRole: @Sendable () -> Bool = { unimplemented("awsUseIamRole"); return false }
     var awsDirectS3Access: @Sendable () -> Bool = { unimplemented("awsDirectS3Access"); return false }
     var builderToken: @Sendable () -> String?
+    var buildBackend: @Sendable () -> BuildBackend = { unimplemented("buildBackend"); return .gitlab }
     var enableBuildLogsPreSignedURLs: @Sendable () -> Bool = { unimplemented("enableBuildLogsPreSignedURLs"); return false }
     var enablePackageUploadPreSignedURLs: @Sendable () -> Bool = { unimplemented("enablePackageUploadPreSignedURLs"); return false }
     var packageUploadPreSignedURLExpiration: @Sendable () -> Int = { unimplemented("packageUploadPreSignedURLExpiration"); return 86400 }
@@ -80,6 +81,7 @@ struct EnvironmentClient {
     var runnerIds: @Sendable () -> [String] = { unimplemented("runnerIds"); return [] }
     var shouldFail: @Sendable (_ failureMode: FailureMode) -> Bool = { _ in unimplemented("shouldFail"); return false }
     var siteURL: @Sendable () -> String = { unimplemented("siteURL"); return "" }
+    var temporalSettings: @Sendable () -> TemporalSettings? = { unimplemented("temporalSettings"); return nil }
 }
 
 
@@ -113,6 +115,7 @@ extension EnvironmentClient: DependencyKey {
             awsUseIamRole: { reader().bool(ConfigKeys.Aws.useIamRole) ?? false },
             awsDirectS3Access: { reader().bool(ConfigKeys.Aws.s3DirectAccess) ?? false },
             builderToken: { reader().string(ConfigKeys.Auth.builderToken) },
+            buildBackend: { reader().string(ConfigKeys.Builds.backend).flatMap(BuildBackend.init(rawValue:)) ?? .gitlab },
             enableBuildLogsPreSignedURLs: { reader().bool(ConfigKeys.Aws.PresignedUrls.buildLogsEnabled) ?? false },
             enablePackageUploadPreSignedURLs: { reader().bool(ConfigKeys.Aws.PresignedUrls.packageUploadEnabled) ?? false },
             packageUploadPreSignedURLExpiration: {
@@ -144,7 +147,7 @@ extension EnvironmentClient: DependencyKey {
             deployment: { reader().string(ConfigKeys.Site.deployment) },
             gitlabApiToken: { reader().string(ConfigKeys.Builds.Gitlab.apiToken) },
             gitlabPipelineLimit: {
-                reader().int(ConfigKeys.Builds.Gitlab.pipelineLimit) ?? Constants.defaultGitlabPipelineLimit
+                reader().int(ConfigKeys.Builds.pipelineLimit) ?? Constants.defaultGitlabPipelineLimit
             },
             gitlabPipelineToken: { reader().string(ConfigKeys.Builds.Gitlab.pipelineToken) },
             gitlabProjectId: { reader().int(ConfigKeys.Builds.Gitlab.projectId) ?? 19564054 },
@@ -176,7 +179,8 @@ extension EnvironmentClient: DependencyKey {
                 guard let rate = reader().double(ConfigKeys.failureMode(failureMode)) else { return false }
                 return Double.random(in: 0...1) <= rate
             },
-            siteURL: { reader().string(ConfigKeys.Site.url) ?? "http://localhost:8080" }
+            siteURL: { reader().string(ConfigKeys.Site.url) ?? "http://localhost:8080" },
+            temporalSettings: { TemporalSettings.load(from: reader()) }
         )
     }
 }
@@ -205,6 +209,7 @@ extension EnvironmentClient: TestDependencyKey {
         // mechanism for a few heavily used dependencies at the moment.
         var mock = Self()
         mock.appVersion = { "test" }
+        mock.buildBackend = { .gitlab }
         mock.current = { .development }
         mock.deployment = { nil }
         mock.hideLatestSwiftVersionBuildData = { false }
