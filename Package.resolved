@@ -1,5 +1,5 @@
 {
-  "originHash" : "2eaec4ed6daef8103fa5fcc633c29ff0db3dcda2d75f57c87d4d3f4ef2ec7377",
+  "originHash" : "69077ec1dbef7c00c0055bc1618f0fd354cce985d8bc84ddb950d6714dd73fdc",
   "pins" : [
     {
       "identity" : "async-http-client",
@@ -125,15 +125,6 @@
       "state" : {
         "revision" : "97770fa85128bec856dd1e8ab65c9feef7b9f1ac",
         "version" : "4.7.2"
-      }
-    },
-    {
-      "identity" : "opencombine",
-      "kind" : "remoteSourceControl",
-      "location" : "https://github.com/OpenCombine/OpenCombine.git",
-      "state" : {
-        "revision" : "8576f0d579b27020beccbccc3ea6844f3ddfc2c2",
-        "version" : "0.14.0"
       }
     },
     {
@@ -267,8 +258,8 @@
       "kind" : "remoteSourceControl",
       "location" : "https://github.com/SwiftPackageIndex/SPIManifest.git",
       "state" : {
-        "revision" : "40c22a43a9d4f6f0fb88e597e8b4742a55ddbcef",
-        "version" : "1.13.1"
+        "revision" : "57e170dd37d9aa6279557f473370ba695a7ef973",
+        "version" : "1.14.0"
       }
     },
     {

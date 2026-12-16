@@ -25,8 +25,8 @@ extension BuildMonitorIndex {
         var createdAt: Date
         var packageName: String
         var repositoryOwnerName: String?
-        var reference: Reference
-        var referenceKind: Version.Kind?
+        var reference: BuildReference
+        var referenceKind: BuildKind?
         var platform: Build.Platform
         var swiftVersion: SwiftVersion
         var status: Build.Status
@@ -37,7 +37,7 @@ extension BuildMonitorIndex {
                       repositoryOwnerName: String?,
                       platform: Build.Platform,
                       swiftVersion: SwiftVersion,
-                      reference: Reference,
+                      reference: BuildReference,
                       referenceKind: Version.Kind?,
                       status: Build.Status) {
             self.buildId = buildId
@@ -47,13 +47,14 @@ extension BuildMonitorIndex {
             self.platform = platform
             self.swiftVersion = swiftVersion
             self.reference = reference
-            self.referenceKind = referenceKind
+            self.referenceKind = referenceKind.flatMap { .init(versionKind: $0) }
             self.status = status
         }
 
         init?(buildResult: BuildResult) {
             guard let id = buildResult.build.id,
-                  let createdAt = buildResult.build.createdAt
+                  let createdAt = buildResult.build.createdAt,
+                  let reference = BuildReference(reference: buildResult.version.reference)
             else { return nil }
 
             self.init(buildId: id,
@@ -62,7 +63,7 @@ extension BuildMonitorIndex {
                       repositoryOwnerName: buildResult.repository.ownerName ?? buildResult.repository.owner,
                       platform: buildResult.build.platform,
                       swiftVersion: buildResult.build.swiftVersion,
-                      reference: buildResult.version.reference,
+                      reference: reference,
                       referenceKind: buildResult.version.latest,
                       status: buildResult.build.status)
         }
@@ -105,20 +106,12 @@ extension BuildMonitorIndex {
     }
 }
 
-private extension Reference {
-    func referenceNode(kind: Version.Kind?) -> Node<HTML.AnchorContext> {
-        switch self {
-            case let .branch(branchName):
-                return .span(
-                    .unwrap(kind, { .class($0.cssClass) }),
-                    .text(branchName)
-                )
-            case let .tag(_, taggedVersion):
-                return .span(
-                    .unwrap(kind, { .class($0.cssClass) }),
-                    .text(taggedVersion)
-                )
-        }
+private extension BuildReference {
+    func referenceNode(kind: BuildKind?) -> Node<HTML.AnchorContext> {
+        return .span(
+            .unwrap(kind, { .class($0.cssClass) }),
+            .text(tagName)
+        )
     }
 }
 

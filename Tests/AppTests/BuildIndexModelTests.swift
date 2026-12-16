@@ -49,20 +49,30 @@ extension AllTests.BuildIndexModelTests {
 
     @Test func completedBuildCount() throws {
         let m = BuildIndex.Model.mock
-        // mock contains build for three Swift versions, 5.3, 5.4, 5.5
+        // mock contains build for three Swift versions, .v3, .v2, and .v1
         // each has the same default setup:
         // - 4 x .ok
         // - 1 x .failed
         // - 1 x .triggered
         // -> 5 completed per Swift version (4 x .ok + .failed)
         // -> 15 completed per package version
-        //    (there are 3 versions, default branch, release, and beta)
-        // -> 45 completed overall
-        // -> 44 minus the linux/5.5 build to test .none
-        // -> 44 the tvos/5.5 build to test .timeout does not change the completed tally
-        // -> 43 minus the watchos/5.5 build to test .infrastructureError
-        // -> 43 completed in total
-        #expect(m.completedBuildCount == 43)
+        //    (there are 2 versions, release and beta)
+        // -> 30 completed overall
+        // -> 29 minus the linux/5.5 build to test .none
+        // -> 29 the tvos/.v3 build to test .timeout does not change the completed tally
+        // -> 28 minus the watchos/.v3 build to test .infrastructureError
+        // -> 28 completed in total
+        #expect(m.completedBuildCount == 28)
+    }
+
+    @Test func completedBuildCount_ignoreUnsupportedSwiftVersion() throws {
+        // We should never have old builds around but just in case we did, don't show them in the build count.
+        let m = BuildIndex.Model(owner: "foo", ownerName: "Foo", repositoryName: "bar", packageName: "Bar", buildGroups: [
+            .init(name: "1.2.3", kind: .release, builds: [
+                .init(id: .id0, swiftVersion: SwiftVersion(5, 0, 0), platform: .android, status: .ok, docStatus: .none)
+            ])
+        ])
+        #expect(m.completedBuildCount == 0)
     }
 
     @Test func packageURL() throws {
@@ -78,7 +88,7 @@ extension AllTests.BuildIndexModelTests {
             .init(id: id, swiftVersion: .v2, platform: .macosXcodebuild, status: .ok, docStatus: nil),
             .init(id: id, swiftVersion: .v1, platform: .tvOS, status: .ok, docStatus: nil),
         ]
-        let latest: [BuildInfo] = [
+        let beta: [BuildInfo] = [
             .init(id: id, swiftVersion: .v2, platform: .macosSpm, status: .failed, docStatus: nil),
             .init(id: id, swiftVersion: .v1, platform: .tvOS, status: .ok, docStatus: nil),
         ]
@@ -88,30 +98,29 @@ extension AllTests.BuildIndexModelTests {
                                           packageName: "bar",
                                           buildGroups: [
                                             .init(name: "1.2.3", kind: .release, builds: stable),
-                                            .init(name: "2.0.0-b1", kind: .preRelease, builds: []),
-                                            .init(name: "main", kind: .defaultBranch, builds: latest),
+                                            .init(name: "2.0.0-b1", kind: .preRelease, builds: beta),
                                           ])
 
         // MUT
         let matrix = model.buildMatrix
 
         // validate
-        #expect(matrix.values.keys.count == 36)
+        #expect(matrix.values.keys.count == 27)
         #expect(
-            matrix.values[.init(swiftVersion: .v3, platform: .iOS)]?.map(\.column.label) == ["1.2.3", "2.0.0-b1", "main"]
+            matrix.values[.init(swiftVersion: .v3, platform: .iOS)]?.map(\.column.label) == ["1.2.3", "2.0.0-b1"]
         )
         #expect(
-            matrix.values[.init(swiftVersion: .v3, platform: .iOS)]?.map(\.value?.status) == .some([.ok, nil, nil])
+            matrix.values[.init(swiftVersion: .v3, platform: .iOS)]?.map(\.value?.status) == .some([.ok, nil])
         )
         #expect(
             matrix.values[.init(swiftVersion: .v2,
-                                platform: .macosXcodebuild)]?.map(\.value?.status) == [.ok, nil, nil]
+                                platform: .macosXcodebuild)]?.map(\.value?.status) == [.ok, nil]
         )
         #expect(
-            matrix.values[.init(swiftVersion: .v2, platform: .macosSpm)]?.map(\.value?.status) == [nil, nil, .failed]
+            matrix.values[.init(swiftVersion: .v2, platform: .macosSpm)]?.map(\.value?.status) == [nil, .failed]
         )
         #expect(
-            matrix.values[.init(swiftVersion: .v1, platform: .tvOS)]?.map(\.value?.status) == [.ok, nil, .ok]
+            matrix.values[.init(swiftVersion: .v1, platform: .tvOS)]?.map(\.value?.status) == [.ok, .ok]
         )
     }
 
@@ -124,40 +133,35 @@ extension AllTests.BuildIndexModelTests {
             .init(id: id, swiftVersion: .v2, platform: .macosXcodebuild, status: .ok, docStatus: nil),
             .init(id: id, swiftVersion: .v1, platform: .tvOS, status: .ok, docStatus: nil),
         ]
-        let latest: [BuildInfo] = [
-            .init(id: id, swiftVersion: .v2, platform: .macosSpm, status: .failed, docStatus: nil),
-            .init(id: id, swiftVersion: .v1, platform: .tvOS, status: .ok, docStatus: nil),
-        ]
         let model = BuildIndex.Model.init(owner: "foo",
                                           ownerName: "Foo",
                                           repositoryName: "bar",
                                           packageName: "bar",
                                           buildGroups: [
                                             .init(name: "1.2.3", kind: .release, builds: stable),
-                                            .init(name: "main", kind: .defaultBranch, builds: latest),
                                           ])
 
         // MUT
         let matrix = model.buildMatrix
 
         // validate
-        #expect(matrix.values.keys.count == 36)
+        #expect(matrix.values.keys.count == 27)
         #expect(
-            matrix.values[.init(swiftVersion: .v3, platform: .iOS)]?.map(\.column.label) == ["1.2.3", "main"]
+            matrix.values[.init(swiftVersion: .v3, platform: .iOS)]?.map(\.column.label) == ["1.2.3"]
         )
         #expect(
-            matrix.values[.init(swiftVersion: .v3, platform: .iOS)]?.map(\.value?.status) == [.ok, nil]
-        )
-        #expect(
-            matrix.values[.init(swiftVersion: .v2,
-                                platform: .macosXcodebuild)]?.map(\.value?.status) == [.ok, nil]
+            matrix.values[.init(swiftVersion: .v3, platform: .iOS)]?.map(\.value?.status) == [.ok]
         )
         #expect(
             matrix.values[.init(swiftVersion: .v2,
-                                platform: .macosSpm)]?.map(\.value?.status) == [nil, .failed]
+                                platform: .macosXcodebuild)]?.map(\.value?.status) == [.ok]
         )
         #expect(
-            matrix.values[.init(swiftVersion: .v1, platform: .tvOS)]?.map(\.value?.status) == [.ok, .ok]
+            matrix.values[.init(swiftVersion: .v2,
+                                platform: .macosSpm)]?.map(\.value?.status) == [nil]
+        )
+        #expect(
+            matrix.values[.init(swiftVersion: .v1, platform: .tvOS)]?.map(\.value?.status) == [.ok]
         )
     }
 
@@ -182,8 +186,7 @@ extension AllTests.BuildIndexModelTests {
         let id = UUID()
         let bi = BuildItem(index: .init(swiftVersion: .v3, platform: .iOS),
                            values: [.init("1.2.3", .release, id, .ok, docStatus: nil),
-                                    .init("2.0.0-b1", .preRelease),
-                                    .init("develop", .defaultBranch, id, .failed, docStatus: nil)])
+                                    .init("2.0.0-b1", .preRelease)])
 
         // MUT - altogether now
         let node = bi.node
@@ -197,14 +200,12 @@ extension AllTests.BuildIndexModelTests {
             .div(
                 .class("column-labels"),
                 .div(.span(.class("stable"), .text("1.2.3"))),
-                .div(.span(.class("beta"), .text("2.0.0-b1"))),
-                .div(.span(.class("branch"), .text("develop")))
+                .div(.span(.class("beta"), .text("2.0.0-b1")))
             ),
             .div(
                 .class("results"),
                 .div(.class("succeeded"), .a(.href("/builds/\(id.uuidString)"), .text("Succeeded"))),
-                .div(.span(.text("Pending"))),
-                .div(.class("failed"), .a(.href("/builds/\(id.uuidString)"), .text("Failed")))
+                .div(.span(.text("Pending")))
             )
         )
         #expect(node.render() == expectation.render())
@@ -214,7 +215,7 @@ extension AllTests.BuildIndexModelTests {
         // setup
         let id = UUID()
         let bi = BuildItem(index: .init(swiftVersion: .v3, platform: .iOS),
-                           values: [ .init("main", .defaultBranch, id, .ok, docStatus: .ok) ])
+                           values: [ .init("1.2.3", .release, id, .ok, docStatus: .ok) ])
 
         // MUT
         let node = bi.node
@@ -227,7 +228,7 @@ extension AllTests.BuildIndexModelTests {
             ),
             .div(
                 .class("column-labels"),
-                .div(.span(.class("branch"), .text("main")))
+                .div(.span(.class("stable"), .text("1.2.3")))
             ),
             .div(
                 .class("results"),
