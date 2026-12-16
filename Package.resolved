@@ -1,5 +1,5 @@
 {
-  "originHash" : "2eaec4ed6daef8103fa5fcc633c29ff0db3dcda2d75f57c87d4d3f4ef2ec7377",
+  "originHash" : "2f4a199e73ce591be7cdc92c59945530fd3a4ed71ee3202814b8087d879729ed",
   "pins" : [
     {
       "identity" : "async-http-client",
@@ -267,8 +267,8 @@
       "kind" : "remoteSourceControl",
       "location" : "https://github.com/SwiftPackageIndex/SPIManifest.git",
       "state" : {
-        "revision" : "40c22a43a9d4f6f0fb88e597e8b4742a55ddbcef",
-        "version" : "1.13.1"
+        "revision" : "57e170dd37d9aa6279557f473370ba695a7ef973",
+        "version" : "1.14.0"
       }
     },
     {
