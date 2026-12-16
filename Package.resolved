@@ -267,8 +267,8 @@
       "kind" : "remoteSourceControl",
       "location" : "https://github.com/SwiftPackageIndex/SPIManifest.git",
       "state" : {
-        "revision" : "40c22a43a9d4f6f0fb88e597e8b4742a55ddbcef",
-        "version" : "1.13.1"
+        "revision" : "57e170dd37d9aa6279557f473370ba695a7ef973",
+        "version" : "1.14.0"
       }
     },
     {

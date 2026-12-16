@@ -322,16 +322,13 @@ extension API.PackageController.GetRoute.Model {
     struct BuildInfo<T: Codable & Equatable & Sendable>: Codable, Equatable, Sendable {
         var stable: NamedBuildResults<T>?
         var beta: NamedBuildResults<T>?
-        var latest: NamedBuildResults<T>?
 
         init?(stable: NamedBuildResults<T>? = nil,
-              beta: NamedBuildResults<T>? = nil,
-              latest: NamedBuildResults<T>? = nil) {
+              beta: NamedBuildResults<T>? = nil) {
             // require at least one result to be non-nil
-            guard stable != nil || beta != nil || latest != nil else { return nil }
+            guard stable != nil || beta != nil else { return nil }
             self.stable = stable
             self.beta = beta
-            self.latest = latest
         }
     }
 
@@ -372,7 +369,7 @@ extension API.PackageController.GetRoute.Model {
 extension API.PackageController.GetRoute.Model.BuildInfo<CompatibilityMatrix.SwiftVersionCompatibility> {
     var compatibility: [SwiftVersion] {
         var result = Set<SwiftVersion>()
-        for v in [beta, stable, latest].compacted() {
+        for v in [beta, stable].compacted() {
             for r in v.results.all where r.status == .compatible {
                 result.insert(r.parameter)
             }
@@ -385,11 +382,18 @@ extension API.PackageController.GetRoute.Model.BuildInfo<CompatibilityMatrix.Swi
 extension API.PackageController.GetRoute.Model.BuildInfo<CompatibilityMatrix.PlatformCompatibility> {
     var compatibility: [CompatibilityMatrix.Platform] {
         var result = Set<CompatibilityMatrix.Platform>()
-        for v in [beta, stable, latest].compacted() {
+        for v in [beta, stable].compacted() {
             for r in v.results.all where r.status == .compatible {
                 result.insert(r.parameter)
             }
         }
         return result.sorted()
+    }
+}
+
+
+extension API.PackageController.GetRoute.Model {
+    var hasTaggedReleases: Bool {
+        releases.stable != nil || releases.beta != nil
     }
 }
