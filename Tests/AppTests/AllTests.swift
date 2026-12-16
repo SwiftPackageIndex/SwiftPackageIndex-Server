@@ -127,7 +127,9 @@ extension AllTests {
     @Suite struct StringExtTests { }
     @Suite struct SwiftVersionTests { }
     @Suite struct TargetTests { }
+    @Suite struct TemporalBuildTriggerTests { }
     @Suite struct TemporalConfigurationTests { }
+    @Suite struct TemporalWorkflowTests { }
     @Suite struct TransactionalMigrationTests { }
     @Suite struct ValidateSPIManifestControllerTests { }
     @Suite struct VersionDiffTests { }

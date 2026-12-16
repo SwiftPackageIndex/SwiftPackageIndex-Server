@@ -87,8 +87,12 @@ struct TriggerBuildsCommand: AsyncCommand {
                 return
         }
 
+        @Dependency(\.environment) var environment
+        let database = context.application.db
         do {
-            try await triggerBuilds(on: context.application.db, mode: mode)
+            try await TemporalConnection.scope(settings: environment.buildBackend() == .temporal ? environment.temporalSettings() : nil) {
+                try await triggerBuilds(on: database, mode: mode)
+            }
         } catch {
             logger.critical("triggerBuilds.run: \(error)")
         }
@@ -274,7 +278,9 @@ func triggerBuilds(on database: Database,
 ///   - client: `Client` used for http request
 ///   - triggers: trigger information for builds to trigger
 func triggerBuildsUnchecked(on database: Database, triggers: [BuildTriggerInfo]) async throws {
+    @Dependency(\.environment) var environment
     @Dependency(\.logger) var logger
+    let backend = environment.buildBackend()
     try await withThrowingTaskGroup(of: Void.self) { group in
         for trigger in triggers {
             if let packageName = trigger.packageName, let reference = trigger.reference {
@@ -287,49 +293,89 @@ func triggerBuildsUnchecked(on database: Database, triggers: [BuildTriggerInfo])
                 group.addTask {
                     AppMetrics.buildTriggerCount?.inc(1, .buildTriggerLabels(pair))
                     let buildId = Build.Id()
+                    let isDocBuild = trigger.docPairs.contains(pair)
 
-                    let response = try await Build.trigger(database: database,
-                                                           buildId: buildId,
-                                                           isDocBuild: trigger.docPairs.contains(pair),
-                                                           platform: pair.platform,
-                                                           swiftVersion: pair.swiftVersion,
-                                                           versionId: trigger.versionId)
-                    guard [HTTPStatus.ok, .created].contains(response.status),
-                          let jobUrl = response.webUrl
-                    else { return }
-
-                    do {
-                        try await Build(id: buildId,
-                                        versionId: trigger.versionId,
-                                        jobUrl: jobUrl,
-                                        platform: pair.platform,
-                                        status: .triggered,
-                                        swiftVersion: pair.swiftVersion)
-                        .create(on: database)
-                    } catch let error as PSQLError where error.isUniqueViolation {
-                        if let oldBuild = try await Build.query(on: database,
-                                                                platform: pair.platform,
-                                                                swiftVersion: pair.swiftVersion,
-                                                                versionId: trigger.versionId) {
-                            // Fluent doesn't allow modification of the buildId of an existing
-                            // record, therefore we need to delete + create.
-                            let newBuild = Build(id: buildId,
-                                                 versionId: trigger.versionId,
-                                                 buildCommand: oldBuild.buildCommand,
-                                                 jobUrl: jobUrl,
-                                                 platform: pair.platform,
-                                                 status: .triggered,
-                                                 swiftVersion: pair.swiftVersion)
-                            try await database.transaction { tx in
-                                try await oldBuild.delete(on: tx)
-                                try await newBuild.create(on: tx)
-                            }
-                        }
+                    switch backend {
+                        case .gitlab:
+                            try await triggerGitlabBuild(on: database,
+                                                         buildId: buildId,
+                                                         versionId: trigger.versionId,
+                                                         pair: pair,
+                                                         isDocBuild: isDocBuild)
+                        case .temporal:
+                            try await TemporalBuild.trigger(on: database,
+                                                            buildId: buildId,
+                                                            versionId: trigger.versionId,
+                                                            pair: pair,
+                                                            isDocBuild: isDocBuild)
                     }
                 }
             } // for pair in trigger.buildPairs
         } // for trigger in triggers
         try await group.waitForAll()
+    }
+}
+
+
+private func triggerGitlabBuild(on database: Database,
+                                buildId: Build.Id,
+                                versionId: Version.Id,
+                                pair: BuildPair,
+                                isDocBuild: Bool) async throws {
+    let response = try await Build.trigger(database: database,
+                                           buildId: buildId,
+                                           isDocBuild: isDocBuild,
+                                           platform: pair.platform,
+                                           swiftVersion: pair.swiftVersion,
+                                           versionId: versionId)
+    guard [HTTPStatus.ok, .created].contains(response.status),
+          let jobUrl = response.webUrl
+    else { return }
+
+    try await Build.createReplacingExisting(on: database,
+                                            id: buildId,
+                                            versionId: versionId,
+                                            jobUrl: jobUrl,
+                                            platform: pair.platform,
+                                            swiftVersion: pair.swiftVersion)
+}
+
+
+extension Build {
+    static func createReplacingExisting(on database: Database,
+                                        id: Build.Id,
+                                        versionId: Version.Id,
+                                        jobUrl: String,
+                                        platform: Build.Platform,
+                                        swiftVersion: SwiftVersion) async throws {
+        do {
+            try await Build(id: id,
+                            versionId: versionId,
+                            jobUrl: jobUrl,
+                            platform: platform,
+                            status: .triggered,
+                            swiftVersion: swiftVersion)
+            .create(on: database)
+        } catch let error as PSQLError where error.isUniqueViolation {
+            if let oldBuild = try await Build.query(on: database,
+                                                    platform: platform,
+                                                    swiftVersion: swiftVersion,
+                                                    versionId: versionId) {
+                // Fluent doesn't allow modification of the buildId of an existing
+                // record, therefore we need to delete + create.
+                let newBuild = Build(id: id,
+                                     versionId: versionId,
+                                     buildCommand: oldBuild.buildCommand,
+                                     jobUrl: jobUrl,
+                                     platform: platform,
+                                     status: .triggered,
+                                     swiftVersion: swiftVersion)
+                try await database.transaction { tx in
+                    try await oldBuild.delete(on: tx)
+                    try await newBuild.create(on: tx)
+                }
+            }
+        }
     }
 }
 

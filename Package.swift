@@ -31,6 +31,8 @@ let package = Package(
         // error: 'swift-async-algorithms': product 'BasicContainers' required by package 'swift-async-algorithms' target 'AsyncStreaming' not found in package 'swift-collections'.
         .package(url: "https://github.com/apple/swift-async-algorithms.git", exact: "1.1.3"),
         .package(url: "https://github.com/apple/swift-configuration.git", from: "1.2.0"),
+        .package(url: "https://github.com/apple/swift-temporal-sdk.git", from: "1.2.0"),
+        .package(url: "https://github.com/grpc/grpc-swift-nio-transport.git", from: "2.0.0"),
         .package(url: "https://github.com/apple/swift-system.git", from: "1.4.0"),
         .package(url: "https://github.com/JohnSundell/Ink.git", from: "0.5.1"),
         .package(url: "https://github.com/swift-server/swift-prometheus.git", from: "1.0.0"),
@@ -63,7 +65,10 @@ let package = Package(
                 dependencies: [
                     .target(name: "Authentication"),
                     .target(name: "S3Store"),
+                    .product(name: "BuildContract", package: "spi-spbs-contract"),
                     .product(name: "Configuration", package: "swift-configuration"),
+                    .product(name: "Temporal", package: "swift-temporal-sdk"),
+                    .product(name: "GRPCNIOTransportHTTP2Posix", package: "grpc-swift-nio-transport"),
                     .product(name: "Ink", package: "Ink"),
                     .product(name: "Plot", package: "Plot"),
                     .product(name: "SwiftPrometheus", package: "swift-prometheus"),

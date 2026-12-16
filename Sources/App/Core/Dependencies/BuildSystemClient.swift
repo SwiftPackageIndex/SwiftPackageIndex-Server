@@ -12,6 +12,7 @@
 // See the License for the specific language governing permissions and
 // limitations under the License.
 
+import BuildContract
 import Dependencies
 import DependenciesMacros
 
@@ -33,10 +34,16 @@ extension BuildSystemClient: DependencyKey {
     static var liveValue: Self {
         .init(
             getStatusCount: { status in
-                try await Gitlab.Builder.getStatusCount(status: status,
-                                                        page: 1,
-                                                        pageSize: 100,
-                                                        maxPageCount: 5)
+                @Dependency(\.environment) var environment
+                switch environment.buildBackend() {
+                    case .gitlab:
+                        return try await Gitlab.Builder.getStatusCount(status: status,
+                                                                       page: 1,
+                                                                       pageSize: 100,
+                                                                       maxPageCount: 5)
+                    case .temporal:
+                        return try await temporalStatusCount(status)
+                }
             },
             triggerBuild: { buildId, cloneURL, isDocBuild, platform, ref, swiftVersion, versionID in
                 try await Gitlab.Builder.triggerBuild(buildId: buildId,
@@ -48,6 +55,16 @@ extension BuildSystemClient: DependencyKey {
                                                       versionID: versionID)
             }
         )
+    }
+}
+
+
+private func temporalStatusCount(_ status: Gitlab.Builder.Status) async throws -> Int {
+    @Dependency(\.workflowClient) var workflowClient
+    switch status {
+        case .pending: return try await workflowClient.countBuilds(.queued)
+        case .running: return try await workflowClient.countBuilds(.running)
+        default: return 0
     }
 }
 
