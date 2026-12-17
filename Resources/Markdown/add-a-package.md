@@ -5,18 +5,18 @@ description: Want to add a package to the Swift Package Index? It's easy.
 
 ## Add a Package
 
-Anyone can add a package to the Swift Package Index. Please feel free to submit any package repository to the index, whether it's a package written by you or someone else. There's also no quality threshold. As long as the packages are valid and meet the requirements below, we will accept them. If you're unsure about any of the requirements, please submit the package(s), and we'll happily provide help.
+Anyone can add a package to the Swift Package Index. Please feel free to submit any package repository to the index, whether it's a package written by you or someone else. There's no quality threshold. As long as the packages are valid and meet the requirements below, we will accept them. If you're unsure about any of the requirements, please submit the package(s), and we'll happily provide help.
 
 There are a few requirements for inclusion in the index, but they aren't onerous:
 
-- The package repositories must all be publicly accessible.
+- The package repositories must all be publicly accessible and hosted on GitHub.
 - The packages must all contain a valid `Package.swift` file in the root folder.
 - The packages must be written in Swift 5.0 or later.
 - The packages should have at least one release tagged as a [semantic version](https://semver.org/).
 - The packages must all output valid JSON when running `swift package dump-package` with the latest Swift toolchain.
 - The package URLs must include the protocol (usually `https`) and the `.git` extension.
 - The packages must all compile without errors.
-- All package content must comply with our [code of conduct](https://github.com/SwiftPackageIndex/SwiftPackageIndex-Server/blob/main/CODE_OF_CONDUCT.md).
+- All package content must comply with the Swift [code of conduct](https://www.swift.org/code-of-conduct/).
 
 <a href="https://github.com/SwiftPackageIndex/PackageList/issues/new/choose" class="big-button green">Add Package(s)</a>
 
