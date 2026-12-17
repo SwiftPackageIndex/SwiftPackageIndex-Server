@@ -91,7 +91,18 @@ extension EnvironmentClient: DependencyKey {
         live(configuration: { AppConfiguration.current })
     }
 
-    static func live(configuration: @escaping @Sendable () -> AppConfiguration) -> EnvironmentClient {
+    static var allowsPackageListOverrideInThisBuild: Bool {
+        #if DEBUG
+        true
+        #else
+        false
+        #endif
+    }
+
+    static func live(
+        configuration: @escaping @Sendable () -> AppConfiguration,
+        allowsPackageListOverride: Bool = allowsPackageListOverrideInThisBuild
+    ) -> EnvironmentClient {
         let reader: @Sendable () -> ConfigReader = { configuration().reader }
         return .init(
             allowBuildTriggers: {
@@ -167,7 +178,10 @@ extension EnvironmentClient: DependencyKey {
                     .map(Mastodon.Credentials.init(accessToken:))
             },
             metricsPushGatewayUrl: { reader().string(ConfigKeys.Observability.pushgatewayUrl) },
-            packageListUrls: { (reader().stringArray(ConfigKeys.PackageList.urls) ?? []).compactMap(URL.init(string:)) },
+            packageListUrls: {
+                guard allowsPackageListOverride else { return [] }
+                return (reader().stringArray(ConfigKeys.PackageList.urls) ?? []).compactMap(URL.init(string:))
+            },
             processingBuildBacklog: { reader().bool(ConfigKeys.Site.processingBuildBacklog) ?? false },
             random: { range in Double.random(in: range) },
             redisHostname: {

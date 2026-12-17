@@ -103,7 +103,9 @@ func diff(source: [URL], target: [URL]) -> (toAdd: Set<URL>, toDelete: Set<URL>)
 
 
 func reconcileLists(db: Database, source: [URL], target: [URL]) async throws {
+    @Dependency(\.logger) var logger
     let (toAdd, toDelete) = diff(source: source, target: target)
+    logger.debug("Reconciling: \(toAdd.count) packages to add, \(toDelete.count) to delete")
     let insert = toAdd.map { Package(url: $0, processingStage: .reconciliation) }
     try await insert.create(on: db)
     for url in toDelete {

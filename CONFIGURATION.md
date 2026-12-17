@@ -44,8 +44,12 @@ deny list and no custom collections, and nothing else about the pipeline changes
 build trigger then work on those packages as they would on the full list. Leave it empty or unset to use the
 public list.
 
-`reconcile` makes the database match the list, so it **deletes any package that is not in it**. That is what
-you want for a short local list, and not for a database you care about.
+The setting only works in a **DEBUG build**, which is what the local stack builds. A release build, which is
+what EKS and production run, ignores it and uses the public list, so no configuration can switch it on there.
+
+`reconcile` makes the database match the list, so it **deletes any package that is not in it**, along with
+that package's versions, builds and documentation records (not the objects in S3). That is what you want for a
+short local list, and not for a database you care about.
 
 ## Why files rather than environment variables
 

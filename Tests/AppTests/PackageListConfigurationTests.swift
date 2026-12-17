@@ -42,6 +42,30 @@ extension AllTests.PackageListConfigurationTests {
         ])
     }
 
+    @Test func aBuildThatDoesNotAllowTheOverrideIgnoresTheConfiguredList() {
+        let client = EnvironmentClient.live(
+            configuration: { .environmentOnly(["PACKAGE_LIST_URLS": #"["https://github.com/apple/swift-nio.git"]"#]) },
+            allowsPackageListOverride: false
+        )
+        #expect(client.packageListUrls() == [])
+    }
+
+    @Test func aBuildThatAllowsTheOverrideUsesTheConfiguredList() {
+        let client = EnvironmentClient.live(
+            configuration: { .environmentOnly(["PACKAGE_LIST_URLS": #"["https://github.com/apple/swift-nio.git"]"#]) },
+            allowsPackageListOverride: true
+        )
+        #expect(client.packageListUrls() == [URL(string: "https://github.com/apple/swift-nio.git")!])
+    }
+
+    @Test func onlyADebugBuildAllowsTheOverrideByDefault() {
+        #if DEBUG
+        #expect(EnvironmentClient.allowsPackageListOverrideInThisBuild)
+        #else
+        #expect(!EnvironmentClient.allowsPackageListOverrideInThisBuild)
+        #endif
+    }
+
     @Test func blankEntriesAreDropped() {
         let client = environmentClient(["PACKAGE_LIST_URLS": #"["", "https://github.com/apple/swift-nio.git"]"#])
         #expect(client.packageListUrls() == [URL(string: "https://github.com/apple/swift-nio.git")!])
@@ -90,4 +114,27 @@ extension AllTests.PackageListConfigurationTests {
             #expect(stored == urls.map(\.absoluteString).sorted())
         }
     }
+
+    @Test func reconcileLogsHowManyPackagesItWillAddAndDelete() async throws {
+        let urls = ["https://github.com/apple/swift-nio.git"].compactMap(URL.init(string:))
+        let capturingLogger: CapturingLogger = {
+            var logger = CapturingLogger()
+            logger.logLevel = .debug
+            return logger
+        }()
+        try await withSPIApp { app in
+            try await Package(url: URL(string: "https://github.com/someone/left-over-1.git")!, processingStage: .reconciliation).save(on: app.db)
+            try await Package(url: URL(string: "https://github.com/someone/left-over-2.git")!, processingStage: .reconciliation).save(on: app.db)
+            try await withDependencies {
+                $0.environment.packageListUrls = { urls }
+                $0.packageListRepository = PackageListRepositoryClient.liveValue
+                $0.logger = .testLogger(capturingLogger)
+            } operation: {
+                try await reconcile(client: app.client, database: app.db)
+            }
+        }
+        let debugMessages = capturingLogger.logs.value.filter { $0.level == .debug }.map(\.message)
+        #expect(debugMessages.contains("Reconciling: 1 packages to add, 2 to delete"))
+    }
+
 }
