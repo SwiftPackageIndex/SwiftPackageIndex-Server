@@ -1,4 +1,4 @@
-// swift-tools-version:6.0
+// swift-tools-version:6.1
 
 // Copyright Dave Verwer, Sven A. Schmidt, and other contributors.
 //
@@ -44,6 +44,9 @@ let package = Package(
         .package(url: "https://github.com/SwiftPackageIndex/swift-package-manager.git", branch: "release/6.4.3"),
         .package(url: "https://github.com/pointfreeco/swift-custom-dump.git", from: "1.0.0"),
         .package(url: "https://github.com/pointfreeco/swift-dependencies", from: "1.8.0"),
+        // Enabled everywhere so SwiftPM keeps OpenCombine in the resolved graph on macOS too, as on Linux, where the
+        // trait is on by default. It is only linked on Linux and Android, so macOS builds are unchanged.
+        .package(url: "https://github.com/pointfreeco/combine-schedulers", from: "1.0.2", traits: ["OpenCombineSchedulers"]),
         .package(url: "https://github.com/pointfreeco/swift-parsing.git", from: "0.12.0"),
         .package(url: "https://github.com/pointfreeco/swift-snapshot-testing.git", from: "1.11.1"),
         .package(url: "https://github.com/scinfu/SwiftSoup.git", from: "2.3.2"),
