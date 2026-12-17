@@ -329,15 +329,7 @@ struct DocumentationPageProcessor {
     }
 
     func stagingBanner() -> Plot.Node<HTML.BodyContext> {
-        .div(
-            .class("staging"),
-            .text("This is a staging environment. For live and up-to-date documentation, "),
-            .a(
-                .href("https://swiftpackageindex.com"),
-                "visit swiftpackageindex.com"
-            ),
-            .text(".")
-        )
+        StagingBanner.node(liveContent: "documentation")
     }
 
     static func rewriteBaseUrls(document: SwiftSoup.Document, owner: String, repository: String, docVersion: DocVersion) throws {

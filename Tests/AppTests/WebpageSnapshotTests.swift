@@ -60,6 +60,30 @@ extension AllTests.WebpageSnapshotTests {
         }
     }
 
+    @Test func HomeIndex_document_development_local() throws {
+        withDependencies {
+            $0.environment.current = { .development }
+            $0.environment.deployment = { "local" }
+        } operation: {
+            let html = HomeIndex.View(path: "/", model: .mock).document().render()
+
+            #expect(html.contains(#"<div class="staging local">This is a local development environment.</div>"#))
+            #expect(!html.contains("This is a staging environment"))
+        }
+    }
+
+    @Test func HomeIndex_document_development_localBannerHidden() throws {
+        withDependencies {
+            $0.environment.current = { .development }
+            $0.environment.deployment = { "local" }
+            $0.environment.hideStagingBanner = { true }
+        } operation: {
+            let html = HomeIndex.View(path: "/", model: .mock).document().render()
+
+            #expect(!html.contains("local development environment"))
+        }
+    }
+
     @Test func MaintenanceMessageIndex_document() throws {
         let maintenanceMessage = """
             # Server Maintenance
@@ -531,6 +555,42 @@ extension AllTests.WebpageSnapshotTests {
                                                                  rawHtml: doccHtml))
 
         assertSnapshot(of: processor.processedPage, as: .html)
+    }
+
+    @Test func DocCTemplate_processedPage_development_local() throws {
+        let doccTemplatePath = fixturesDirectory().appendingPathComponent("docc-template.html").path
+        let doccHtml = try String(contentsOfFile: doccTemplatePath, encoding: .utf8)
+        let archive = DocArchive(name: "archive1", title: "Archive1")
+
+        let html = try withDependencies {
+            $0.environment.current = { .development }
+            $0.environment.deployment = { "local" }
+        } operation: {
+            let processor = try #require(DocumentationPageProcessor(repositoryOwner: "owner",
+                                                                     repositoryOwnerName: "Owner Name",
+                                                                     repositoryName: "package",
+                                                                     packageName: "Package Name",
+                                                                     docVersion: .reference("main"),
+                                                                     referenceLatest: .release,
+                                                                     referenceKind: .release,
+                                                                     canonicalUrl: nil,
+                                                                     availableArchives: [
+                                                                        .init(archive: archive, isCurrent: true)
+                                                                     ],
+                                                                     availableVersions: [
+                                                                        .init(kind: .defaultBranch,
+                                                                              reference: "main",
+                                                                              docArchives: [archive],
+                                                                              isLatestStable: false),
+                                                                     ],
+                                                                     updatedAt: Date(timeIntervalSince1970: 0),
+                                                                     rawHtml: doccHtml))
+            return processor.processedPage
+        }
+
+        #expect(html.contains(#"<div class="staging local">"#))
+        #expect(html.contains("This is a local development environment."))
+        #expect(!html.contains("This is a staging environment"))
     }
 
     @Test func DocCTemplate_processedPage_outdatedStableVersion() throws {
