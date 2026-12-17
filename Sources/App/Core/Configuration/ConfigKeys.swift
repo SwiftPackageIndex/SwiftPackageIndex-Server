@@ -313,7 +313,6 @@ enum ConfigKeys {
 
     enum Temporal: ConfigSection {
         case host
-        case uiUrl
         case port
         case namespace
         case serverTaskQueue
@@ -323,8 +322,6 @@ enum ConfigKeys {
             switch self {
                 case .host:
                     .string("temporal.host", legacy: "TEMPORAL_HOST")
-                case .uiUrl:
-                    .string("temporal.uiUrl", legacy: "TEMPORAL_UI_URL")
                 case .port:
                     .int("temporal.port", legacy: "TEMPORAL_PORT", default: 7233)
                 case .namespace:

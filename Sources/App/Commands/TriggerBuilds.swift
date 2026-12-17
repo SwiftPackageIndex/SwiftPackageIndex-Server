@@ -345,7 +345,7 @@ extension Build {
     static func createReplacingExisting(on database: Database,
                                         id: Build.Id,
                                         versionId: Version.Id,
-                                        jobUrl: String,
+                                        jobUrl: String? = nil,
                                         platform: Build.Platform,
                                         swiftVersion: SwiftVersion) async throws {
         do {

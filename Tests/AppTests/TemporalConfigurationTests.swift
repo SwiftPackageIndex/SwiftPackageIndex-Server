@@ -38,7 +38,6 @@ extension AllTests.TemporalConfigurationTests {
         #expect(reader.string(ConfigKeys.Builds.backend) == "gitlab")
         #expect(reader.int(ConfigKeys.Builds.pipelineLimit) == 200)
         #expect(reader.string(ConfigKeys.Temporal.host) == nil)
-        #expect(reader.string(ConfigKeys.Temporal.uiUrl) == nil)
         #expect(reader.int(ConfigKeys.Temporal.port) == 7233)
         #expect(reader.string(ConfigKeys.Temporal.namespace) == "spi")
         #expect(reader.string(ConfigKeys.Temporal.serverTaskQueue) == "spi-server")
@@ -50,7 +49,6 @@ extension AllTests.TemporalConfigurationTests {
             "BUILD_BACKEND": "temporal",
             "GITLAB_PIPELINE_LIMIT": "50",
             "TEMPORAL_HOST": "temporal-frontend",
-            "TEMPORAL_UI_URL": "https://temporal.example.com",
             "TEMPORAL_PORT": "7234",
             "TEMPORAL_NAMESPACE": "builds",
             "TEMPORAL_SERVER_TASK_QUEUE": "server-q",
@@ -59,7 +57,6 @@ extension AllTests.TemporalConfigurationTests {
         #expect(reader.string(ConfigKeys.Builds.backend) == "temporal")
         #expect(reader.int(ConfigKeys.Builds.pipelineLimit) == 50)
         #expect(reader.string(ConfigKeys.Temporal.host) == "temporal-frontend")
-        #expect(reader.string(ConfigKeys.Temporal.uiUrl) == "https://temporal.example.com")
         #expect(reader.int(ConfigKeys.Temporal.port) == 7234)
         #expect(reader.string(ConfigKeys.Temporal.namespace) == "builds")
         #expect(reader.string(ConfigKeys.Temporal.serverTaskQueue) == "server-q")
@@ -101,10 +98,9 @@ extension AllTests.TemporalConfigurationTests {
         let settings = TemporalSettings.load(from: reader([
             "TEMPORAL_HOST": "temporal-frontend", "TEMPORAL_PORT": "7234", "TEMPORAL_NAMESPACE": "builds",
             "TEMPORAL_SERVER_TASK_QUEUE": "server-q", "TEMPORAL_DEFAULT_BUILD_TASK_QUEUE": "build-q",
-            "TEMPORAL_UI_URL": "https://temporal.example.com",
         ]))
         #expect(settings == .init(host: "temporal-frontend", port: 7234, namespace: "builds", serverTaskQueue: "server-q",
-                                  defaultBuildTaskQueue: "build-q", buildTaskQueues: [:], uiURL: "https://temporal.example.com"))
+                                  defaultBuildTaskQueue: "build-q", buildTaskQueues: [:]))
     }
 
     @Test func temporalSettingsUseTheDefaults() {
@@ -158,25 +154,5 @@ extension AllTests.TemporalConfigurationTests {
         #expect(linux.count == 1)
         #expect(mac != linux)
         #expect(mac.union(linux).allSatisfy { !$0.isEmpty })
-    }
-
-    @Test func theJobURLLinksTheWorkflowInTheTemporalUI() {
-        let settings = TemporalSettings.load(from: reader([
-            "TEMPORAL_HOST": "h", "TEMPORAL_NAMESPACE": "builds", "TEMPORAL_UI_URL": "https://temporal.example.com",
-        ]))
-        let id = UUID(uuidString: "11111111-2222-3333-4444-555555555555")!
-        #expect(settings?.jobURL(buildId: id) == "https://temporal.example.com/namespaces/builds/workflows/11111111-2222-3333-4444-555555555555")
-    }
-
-    @Test func theJobURLDropsATrailingSlashFromTheUIURL() {
-        let settings = TemporalSettings.load(from: reader(["TEMPORAL_HOST": "h", "TEMPORAL_UI_URL": "https://temporal.example.com/"]))
-        let id = UUID(uuidString: "11111111-2222-3333-4444-555555555555")!
-        #expect(settings?.jobURL(buildId: id) == "https://temporal.example.com/namespaces/spi/workflows/11111111-2222-3333-4444-555555555555")
-    }
-
-    @Test func theJobURLNamesTheServerWhenThereIsNoUI() {
-        let settings = TemporalSettings.load(from: reader(["TEMPORAL_HOST": "temporal-frontend", "TEMPORAL_PORT": "7234"]))
-        let id = UUID(uuidString: "11111111-2222-3333-4444-555555555555")!
-        #expect(settings?.jobURL(buildId: id) == "temporal://temporal-frontend:7234/spi/11111111-2222-3333-4444-555555555555")
     }
 }

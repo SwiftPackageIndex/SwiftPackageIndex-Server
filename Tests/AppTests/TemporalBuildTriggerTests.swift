@@ -26,7 +26,7 @@ extension AllTests.TemporalBuildTriggerTests {
 
     private static let settings = TemporalSettings(host: "temporal", port: 7233, namespace: "spi",
                                                    serverTaskQueue: "spi-server", defaultBuildTaskQueue: "spi-build",
-                                                   buildTaskQueues: ["ios": "spi-build-mac"], uiURL: "https://ui.example.com")
+                                                   buildTaskQueues: ["ios": "spi-build-mac"])
 
     private func withTemporal<T>(settings: TemporalSettings? = settings,
                                  _ operation: () async throws -> T) async throws -> T {
@@ -173,7 +173,7 @@ extension AllTests.TemporalBuildTriggerTests {
             let builds = try await Build.query(on: app.db).all()
             #expect(builds.count == 1)
             #expect(builds.first?.status == .triggered)
-            #expect(builds.first?.jobUrl == "https://ui.example.com/namespaces/spi/workflows/\(try #require(builds.first?.id).uuidString)")
+            #expect(builds.first?.jobUrl == nil)
         }
     }
 

@@ -23,32 +23,23 @@ struct TemporalSettings: Sendable, Equatable {
     let serverTaskQueue: String
     let defaultBuildTaskQueue: String
     let buildTaskQueues: [String: String]
-    let uiURL: String?
 
     init(host: String,
          port: Int,
          namespace: String,
          serverTaskQueue: String,
          defaultBuildTaskQueue: String,
-         buildTaskQueues: [String: String],
-         uiURL: String? = nil) {
+         buildTaskQueues: [String: String]) {
         self.host = host
         self.port = port
         self.namespace = namespace
         self.serverTaskQueue = serverTaskQueue
         self.defaultBuildTaskQueue = defaultBuildTaskQueue
         self.buildTaskQueues = buildTaskQueues
-        self.uiURL = uiURL
     }
 
     func buildTaskQueue(for platform: String) -> String {
         buildTaskQueues[platform] ?? defaultBuildTaskQueue
-    }
-
-    func jobURL(buildId: UUID) -> String {
-        guard let uiURL else { return "temporal://\(host):\(port)/\(namespace)/\(buildId.uuidString)" }
-        let base = uiURL.hasSuffix("/") ? String(uiURL.dropLast()) : uiURL
-        return "\(base)/namespaces/\(namespace)/workflows/\(buildId.uuidString)"
     }
 
     static func load(from reader: ConfigReader) -> TemporalSettings? {
@@ -58,8 +49,7 @@ struct TemporalSettings: Sendable, Equatable {
                      namespace: reader.string(ConfigKeys.Temporal.namespace) ?? "spi",
                      serverTaskQueue: reader.string(ConfigKeys.Temporal.serverTaskQueue) ?? "spi-server",
                      defaultBuildTaskQueue: reader.string(ConfigKeys.Temporal.defaultBuildTaskQueue) ?? "spi-build",
-                     buildTaskQueues: buildTaskQueues(from: reader),
-                     uiURL: reader.string(ConfigKeys.Temporal.uiUrl).flatMap { $0.isEmpty ? nil : $0 })
+                     buildTaskQueues: buildTaskQueues(from: reader))
     }
 
     private static func buildTaskQueues(from reader: ConfigReader) -> [String: String] {

@@ -93,7 +93,6 @@ enum TemporalBuild {
         try await Build.createReplacingExisting(on: database,
                                                 id: buildId,
                                                 versionId: versionId,
-                                                jobUrl: settings.jobURL(buildId: buildId),
                                                 platform: pair.platform,
                                                 swiftVersion: pair.swiftVersion)
         do {
