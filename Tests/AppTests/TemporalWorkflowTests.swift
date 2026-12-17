@@ -39,6 +39,13 @@ extension AllTests.TemporalWorkflowTests {
         #expect(attributes.count == 3)
     }
 
+    @Test func theClientUsesTheConfiguredNamespaceNotTheSDKsDefault() {
+        let settings = TemporalSettings(host: "temporal", port: 7233, namespace: "builds", serverTaskQueue: "spi-server",
+                                        defaultBuildTaskQueue: "spi-build", buildTaskQueues: [:])
+        let configuration = TemporalConnection.configuration(for: settings)
+        #expect(configuration.namespace == "builds")
+    }
+
     @Test func withoutSettingsTheConnectionScopeJustRunsTheBody() async throws {
         let result = try await TemporalConnection.scope(settings: nil) { 42 }
         #expect(result == 42)

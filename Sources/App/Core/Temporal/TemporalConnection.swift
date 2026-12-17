@@ -45,8 +45,12 @@ enum TemporalConnection {
         try await TemporalClient.connect(
             transport: .http2NIOPosix(target: .dns(host: settings.host, port: settings.port),
                                       transportSecurity: .plaintext),
-            configuration: .init(instrumentation: .init(serverHostname: settings.host)),
+            configuration: configuration(for: settings),
             body
         )
+    }
+
+    static func configuration(for settings: TemporalSettings) -> TemporalClient.Configuration {
+        .init(instrumentation: .init(serverHostname: settings.host), namespace: settings.namespace)
     }
 }
