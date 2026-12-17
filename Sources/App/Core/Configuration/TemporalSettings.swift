@@ -13,6 +13,7 @@
 // limitations under the License.
 
 import Configuration
+import Foundation
 
 
 struct TemporalSettings: Sendable, Equatable {
@@ -22,6 +23,20 @@ struct TemporalSettings: Sendable, Equatable {
     let serverTaskQueue: String
     let defaultBuildTaskQueue: String
     let buildTaskQueues: [String: String]
+
+    init(host: String,
+         port: Int,
+         namespace: String,
+         serverTaskQueue: String,
+         defaultBuildTaskQueue: String,
+         buildTaskQueues: [String: String]) {
+        self.host = host
+        self.port = port
+        self.namespace = namespace
+        self.serverTaskQueue = serverTaskQueue
+        self.defaultBuildTaskQueue = defaultBuildTaskQueue
+        self.buildTaskQueues = buildTaskQueues
+    }
 
     func buildTaskQueue(for platform: String) -> String {
         buildTaskQueues[platform] ?? defaultBuildTaskQueue

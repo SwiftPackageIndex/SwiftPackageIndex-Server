@@ -115,8 +115,8 @@ extension Gitlab.Builder {
         // Conditionally generate pre-signed URL for package upload
         if environment.enablePackageUploadPreSignedURLs() {
             if isDocBuild {
-                let packageName = extractPackageName(from: cloneURL)
-                let (owner, repository) = extractOwnerAndRepository(from: cloneURL)
+                let packageName = CloneURL.packageName(from: cloneURL)
+                let (owner, repository) = CloneURL.ownerAndRepository(from: cloneURL)
 
                 do {
                     let preSignedURL = try await S3PackageBuilds.generatePreSignedURL(
@@ -227,33 +227,6 @@ extension Gitlab.Builder {
             logger.warning("triggerBuild failed: \(error)")
             return .init(status: response.status, webUrl: nil)
         }
-    }
-
-    private static func extractPackageName(from cloneURL: String) -> String {
-        // Extract package name from clone URL
-        // Examples:
-        // https://github.com/owner/repo.git -> repo
-        // https://github.com/owner/repo -> repo
-        let url = cloneURL.replacingOccurrences(of: ".git", with: "")
-        let components = url.components(separatedBy: "/")
-        return components.last ?? "package"
-    }
-
-    private static func extractOwnerAndRepository(from cloneURL: String) -> (owner: String, repository: String) {
-        // Extract owner and repository from clone URL
-        // Examples:
-        // https://github.com/owner/repo.git -> (owner: "owner", repository: "repo")
-        // https://github.com/owner/repo -> (owner: "owner", repository: "repo")
-        let url = cloneURL.replacingOccurrences(of: ".git", with: "")
-        let components = url.components(separatedBy: "/")
-
-        if components.count >= 2 {
-            let repository = components.last ?? "package"
-            let owner = components[components.count - 2]
-            return (owner: owner, repository: repository)
-        }
-
-        return (owner: "unknown", repository: components.last ?? "package")
     }
 
 }
