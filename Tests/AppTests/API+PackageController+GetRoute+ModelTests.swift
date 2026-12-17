@@ -84,9 +84,10 @@ extension AllTests.API_PackageController_GetRoute_ModelTests {
         try await withSPIApp { app in
             let pkg = try await savePackage(on: app.db, "1".url)
             try await Repository(package: pkg, name: "bar", owner: "foo").save(on: app.db)
-            let version = try App.Version(package: pkg, latest: .defaultBranch, packageName: nil, reference: .branch("main"))
-            version.docArchives = [.init(name: "archive1", title: "Archive One")]
-            try await version.save(on: app.db)
+            let v1 = try App.Version(package: pkg, latest: .defaultBranch, packageName: nil, reference: .branch("main"))
+            let v2 = try App.Version(package: pkg, latest: .release, packageName: nil, reference: .tag(1, 2, 3))
+            v2.docArchives = [.init(name: "archive1", title: "Archive One")]
+            try await [v1, v2].save(on: app.db)
             let packageResult = try await PackageResult.query(on: app.db, owner: "foo", repository: "bar")
 
             // MUT
@@ -102,7 +103,7 @@ extension AllTests.API_PackageController_GetRoute_ModelTests {
                                                                           customCollections: []))
 
             // validate
-            #expect(model.documentationTarget == .internal(docVersion: .reference("main"), archive: "archive1"))
+            #expect(model.documentationTarget == .internal(docVersion: .reference("1.2.3"), archive: "archive1"))
         }
     }
 
@@ -110,13 +111,14 @@ extension AllTests.API_PackageController_GetRoute_ModelTests {
         try await withSPIApp { app in
             let pkg = try await savePackage(on: app.db, "1".url)
             try await Repository(package: pkg, name: "bar", owner: "foo").save(on: app.db)
-            let version = try App.Version(package: pkg, latest: .defaultBranch, packageName: nil, reference: .branch("main"))
-            version.spiManifest = try .init(yml: """
+            let v1 = try App.Version(package: pkg, latest: .defaultBranch, packageName: nil, reference: .branch("main"))
+            let v2 = try App.Version(package: pkg, latest: .release, packageName: nil, reference: .tag(1, 2, 3))
+            v2.spiManifest = try .init(yml: """
         version: 1
         external_links:
             documentation: "https://example.com/package/documentation"
         """)
-            try await version.save(on: app.db)
+            try await [v1, v2].save(on: app.db)
             let packageResult = try await PackageResult.query(on: app.db, owner: "foo", repository: "bar")
 
             // MUT

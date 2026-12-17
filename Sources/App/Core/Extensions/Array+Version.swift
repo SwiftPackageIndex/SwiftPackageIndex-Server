@@ -20,7 +20,8 @@ extension [Version] {
 
     func canonicalDocumentationTarget() -> DocumentationTarget? {
         // External documentation links have priority over generated documentation.
-        if let spiManifest = defaultBranchVersion?.spiManifest,
+        if let spiManifest = defaultBranchVersion?.spiManifest
+            ?? releaseVersion?.spiManifest ?? preReleaseVersion?.spiManifest,
            let documentation = spiManifest.externalLinks?.documentation {
             return .external(url: documentation)
         }

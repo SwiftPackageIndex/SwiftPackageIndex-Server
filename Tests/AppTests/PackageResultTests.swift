@@ -247,12 +247,12 @@ extension AllTests.PackageResultTests {
                                      summary: "summary").save(on: app.db)
                 do {
                     try await App.Version(package: pkg,
-                                          docArchives: [.init(name: "foo", title: "Foo")],
                                           latest: .defaultBranch,
                                           reference: .branch("main")).save(on: app.db)
                 }
                 do {
                     try await App.Version(package: pkg,
+                                          docArchives: [.init(name: "foo", title: "Foo")],
                                           latest: .release,
                                           reference: .tag(1, 2, 3)).save(on: app.db)
                 }
@@ -284,7 +284,7 @@ extension AllTests.PackageResultTests {
                     .query(on: app.db, owner: "foo", repository: "bar1")
 
                 // validate
-                #expect(res.canonicalDocumentationTarget() == .internal(docVersion: .reference("main"), archive: "foo"))
+                #expect(res.canonicalDocumentationTarget() == .internal(docVersion: .reference("1.2.3"), archive: "foo"))
             }
 
             do {

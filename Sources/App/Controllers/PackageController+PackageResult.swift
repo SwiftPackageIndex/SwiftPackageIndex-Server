@@ -85,8 +85,7 @@ final class PreReleaseVersion: ModelAlias, Joinable {
 
 extension PackageController.PackageResult {
     func canonicalDocumentationTarget() -> DocumentationTarget? {
-        [ defaultBranchVersion.model,
-          releaseVersion?.model,
+        [ releaseVersion?.model,
           preReleaseVersion?.model
         ].canonicalDocumentationTarget()
     }
