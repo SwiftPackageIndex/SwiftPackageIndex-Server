@@ -52,7 +52,13 @@ COPY ./Package.* ./
 # A path dependency has no revision to pin, and a stale remote pin would make SwiftPM fetch the tag instead of
 # using the local checkout, so the pins are dropped whenever the contract is local.
 RUN if [ "$USE_LOCAL_SPI_SPBS_CONTRACT" = "true" ]; then rm -f Package.resolved; fi
-RUN swift package resolve \
+# The two cache mounts outlive the image: SwiftPM's build directory and its package cache stay on the builder
+# between builds, so a source change recompiles only what changed and nothing is fetched twice. They are locked
+# because Docker may run two builds at once. Nothing in a cache mount is part of the image, so every step that
+# needs what is in them has to run in the same RUN.
+RUN --mount=type=cache,id=spi-server-build,target=/build/.build,sharing=locked \
+    --mount=type=cache,id=swiftpm-cache,target=/root/.cache/org.swift.swiftpm,sharing=locked \
+    swift package resolve --cache-path /root/.cache/org.swift.swiftpm \
     $([ -f ./Package.resolved ] && echo "--force-resolved-versions" || true)
 
 
@@ -64,21 +70,22 @@ RUN mkdir /staging
 
 # Build everything, with optimizations, with static linking, and using jemalloc
 # N.B.: The static version of jemalloc is incompatible with the static Swift runtime.
-RUN swift build -c ${COMPILATION_MODE} \
+# The binary and the resource bundles are copied out in the same step that builds them, because the build
+# directory is a cache mount and is not in the image.
+RUN --mount=type=cache,id=spi-server-build,target=/build/.build,sharing=locked \
+    --mount=type=cache,id=swiftpm-cache,target=/root/.cache/org.swift.swiftpm,sharing=locked \
+    swift build -c ${COMPILATION_MODE} --cache-path /root/.cache/org.swift.swiftpm \
         --enable-experimental-prebuilts \
-        -Xlinker -ljemalloc
+        -Xlinker -ljemalloc && \
+    BIN_PATH="$(swift build -c ${COMPILATION_MODE} --show-bin-path)" && \
+    cp "$BIN_PATH/Run" /staging/ && \
+    find -L "$BIN_PATH/" -regex '.*\.resources$' -exec cp -Ra {} /staging/ \;
 
 # Switch to the staging area
 WORKDIR /staging
 
-# Copy main executable to staging area
-RUN cp "$(swift build --package-path /build -c $COMPILATION_MODE --show-bin-path)/Run" ./
-
 # Copy static swift backtracer binary to staging area
 RUN cp "/usr/libexec/swift/linux/swift-backtrace-static" ./
-
-# Copy resources bundled by SPM to staging area
-RUN find -L "$(swift build --package-path /build -c $COMPILATION_MODE --show-bin-path)/" -regex '.*\.resources$' -exec cp -Ra {} ./ \;
 
 # Copy any resources from the public directory and views directory if the directories exist
 # Ensure that by default, neither the directory nor any of its contents are writable.

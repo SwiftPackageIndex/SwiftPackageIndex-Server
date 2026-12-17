@@ -62,6 +62,7 @@ extension AllTests {
     @Suite struct DateExtensionTests { }
     @Suite struct DefaultStringInterpolationTests { }
     @Suite struct DocUploadTests { }
+    @Suite struct DockerfileTests { }
     @Suite struct DocumentationPageProcessorTests { }
     @Suite struct DocumentationTargetTests { }
     @Suite struct EmojiTests { }
