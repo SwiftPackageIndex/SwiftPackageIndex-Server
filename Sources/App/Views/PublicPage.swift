@@ -282,24 +282,13 @@ class PublicPage {
         .empty
     }
 
-    /// A staging banner, which only appears on the staging/development server.
+    /// A banner that only appears on the staging/development server, and says when that server is local.
     /// - Returns: Either a <div> element, or nothing.
     final func stagingBanner() -> Node<HTML.BodyContext> {
         @Dependency(\.environment) var environment
         guard !environment.hideStagingBanner() else { return .empty }
-        if environment.current() == .development {
-            return .div(
-                .class("staging"),
-                .text("This is a staging environment. For live and up-to-date package information, "),
-                .a(
-                    .href("https://swiftpackageindex.com"),
-                    "visit swiftpackageindex.com"
-                ),
-                .text(".")
-            )
-        } else {
-            return .empty
-        }
+        guard environment.current() == .development else { return .empty }
+        return StagingBanner.node(liveContent: "package information")
     }
 
     /// The site header, including the site navigation.
