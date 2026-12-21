@@ -10,17 +10,17 @@
     "dependencies": {
         "@hotwired/stimulus": "^3.2.1",
         "@hotwired/turbo": "^8.0.23",
-        "highlight.js": "^11.12.0",
-        "mermaid": "^12.4.1",
+        "highlight.js": "^11.13.0",
+        "mermaid": "^13.0.0",
         "normalize.css": "^8.0.1",
-        "vega": "^6.4.0",
+        "vega": "^6.4.3",
         "vega-tooltip": "^1.1.1"
     },
     "devDependencies": {
         "esbuild": "^0.28.2",
         "esbuild-sass-plugin": "^3.7.0",
-        "postcss": "^8.5.34",
-        "prettier": "^3.10.2",
+        "postcss": "^8.5.35",
+        "prettier": "^3.10.3",
         "stylelint": "^18.2.0",
         "stylelint-config-standard-scss": "^18.0.0",
         "stylelint-order": "^9.0.0",
