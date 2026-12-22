@@ -300,6 +300,17 @@ enum ConfigKeys {
         }
     }
 
+    enum PackageList: ConfigSection {
+        case urls
+
+        var entry: ConfigEntry {
+            switch self {
+                case .urls:
+                    .stringArray("packageList.urls", legacy: "PACKAGE_LIST_URLS")
+            }
+        }
+    }
+
     enum Observability: ConfigSection {
         case pushgatewayUrl
 
@@ -349,7 +360,7 @@ enum ConfigKeys {
     static let all: [ConfigEntry] = Site.entries + Database.entries + Redis.entries + Auth.entries + Github.entries
         + Aws.entries + Aws.Buckets.entries + Aws.PresignedUrls.entries
         + Builds.entries + Builds.Gitlab.entries
-        + Social.entries + CollectionSigning.entries + Observability.entries
+        + Social.entries + CollectionSigning.entries + Observability.entries + PackageList.entries
         + Temporal.entries + buildTaskQueues + failureModes
 
     static var secretKeys: Set<String> { Set(all.filter(\.isSecret).map(\.key)) }

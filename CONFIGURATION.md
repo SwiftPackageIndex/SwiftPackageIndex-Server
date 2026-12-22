@@ -36,6 +36,21 @@ the Apple platforms to `spi-build-mac` and `linux`, `android` and `wasm` to `spi
 workers can be watched and scaled on its own. A platform with no entry, or a blank one, uses
 `temporal.defaultBuildTaskQueue`. A platform added to `Build.Platform` gets its key automatically.
 
+## A short package list for local development
+
+`packageList.urls` (`PACKAGE_LIST_URLS`, a JSON array in the environment) is a list of package URLs. When it is
+not empty, `reconcile` uses it as the whole package list instead of fetching the public one from GitHub, with no
+deny list and no custom collections, and nothing else about the pipeline changes: `ingest`, `analyze` and the
+build trigger then work on those packages as they would on the full list. Leave it empty or unset to use the
+public list.
+
+The setting only works in a **DEBUG build**, which is what the local stack builds. A release build, which is
+what EKS and production run, ignores it and uses the public list, so no configuration can switch it on there.
+
+`reconcile` makes the database match the list, so it **deletes any package that is not in it**, along with
+that package's versions, builds and documentation records (not the objects in S3). That is what you want for a
+short local list, and not for a database you care about.
+
 ## Why files rather than environment variables
 
 - **Environment variables leak.** They show up in process listings and crash or debug dumps, and every child process inherits them. The server shells out to `git` and other tools, and each of them receives every secret.
