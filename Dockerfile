@@ -33,7 +33,7 @@ FROM spi-spbs-contract-copy-${USE_LOCAL_SPI_SPBS_CONTRACT} AS spi_spbs_contract_
 # ================================
 # Build image
 # ================================
-FROM registry.gitlab.com/saguaro1/spi-base:2.4.8 AS build
+FROM registry.gitlab.com/saguaro1/spi-base:2.4.9 AS build
 ARG COMPILATION_MODE="release"
 ARG USE_LOCAL_SPI_SPBS_CONTRACT=false
 ARG SPI_SPBS_CONTRACT_PATH=""
@@ -88,7 +88,7 @@ RUN [ -d /build/Resources ] && { mv /build/Resources ./Resources && chmod -R a-w
 # ================================
 # Run image
 # ================================
-FROM registry.gitlab.com/saguaro1/spi-base:2.4.8
+FROM registry.gitlab.com/saguaro1/spi-base:2.4.9
 
 # NB sas 2022-09-23: We're not using a dedicated `vapor` user to run the executable, because it
 # makes managing the data in the checkouts volume difficult. See
