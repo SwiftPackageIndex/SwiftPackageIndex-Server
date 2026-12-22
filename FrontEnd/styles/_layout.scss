@@ -83,6 +83,10 @@ main > .inner {
     color: var(--white);
     background-color: var(--mid-red);
 
+    &.local {
+        background-color: var(--dark-purple);
+    }
+
     a {
         text-decoration: underline;
         color: var(--white);
