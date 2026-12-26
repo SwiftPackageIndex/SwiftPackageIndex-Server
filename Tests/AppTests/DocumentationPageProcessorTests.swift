@@ -63,6 +63,69 @@ extension AllTests.DocumentationPageProcessorTests {
         }
     }
 
+    @Test func header_versionLinks() throws {
+        // https://github.com/SwiftPackageIndex/SwiftPackageIndex-Server/issues/4140
+        try withDependencies {
+            $0.timeZone = .utc
+        } operation: {
+            // setup
+            let zlibArchive = DocArchive(name: "cgrpczlib", title: "CGRPCZlib")
+            let grpcArchive = DocArchive(name: "grpc", title: "GRPC")
+            let codeGenArchive = DocArchive(name: "grpccodegen", title: "GRPCCodeGen")
+            let coreArchive = DocArchive(name: "grpccore", title: "GRPCCore")
+            let processor = try #require(
+                DocumentationPageProcessor(
+                    repositoryOwner: "grpc",
+                    repositoryOwnerName: "gRPC",
+                    repositoryName: "grpc-swift",
+                    packageName: "grpc-swift",
+                    docVersion: .reference("2.2.3"),
+                    referenceLatest: .release,
+                    referenceKind: .release,
+                    canonicalUrl: nil,
+                    availableArchives: [
+                        .init(archive: codeGenArchive, isCurrent: false),
+                        .init(archive: coreArchive, isCurrent: true)
+                    ],
+                    availableVersions: [
+                        // does not have the current archive
+                        .init(
+                            kind: .defaultBranch,
+                            reference: "release/1.x",
+                            docArchives: [zlibArchive, grpcArchive],
+                            isLatestStable: false
+                        ),
+                        // does not have any archives
+                        .init(
+                            kind: .release,
+                            reference: "1.24.2",
+                            docArchives: [],
+                            isLatestStable: false
+                        ),
+                        .init(
+                            kind: .release,
+                            reference: "2.2.3",
+                            docArchives: [codeGenArchive, coreArchive],
+                            isLatestStable: true
+                        )
+                    ],
+                    updatedAt: .t0,
+                    rawHtml: try fixtureString(for: "docc-template.html")
+                )
+            )
+
+            // MUT
+            let header = try SwiftSoup.parse(processor.header)
+
+            // validate
+            let versionChoices = try #require(try header.select("div.choices").first())
+            #expect(try versionChoices.select("a").map { try $0.attr("href") } == [
+                "/grpc/grpc-swift/release-1.x/documentation/cgrpczlib",
+                "/grpc/grpc-swift/2.2.3/documentation/grpccore"
+            ])
+        }
+    }
+
     @Test func rewriteBaseUrls() throws {
         // Test rewriting of a `baseURL = "/"` (dynamic hosting) index.html
         let html = try fixtureString(for: "doc-index-dynamic-hosting.html")
