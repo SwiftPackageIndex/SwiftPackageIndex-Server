@@ -140,7 +140,9 @@ struct DocumentationPageProcessor {
     var header: String {
         let documentationVersionChoices: [Plot.Node<HTML.ListContext>] = availableVersions.compactMap { version in
             // If a version has no docArchives, it has no documentation we can switch to.
-            guard let currentArchive = availableArchives.first(where: { $0.isCurrent })
+            // The current archive might not exist in that version, in which case we link to its first one.
+            guard let currentArchive = availableArchives.first(where: { $0.isCurrent }),
+                  let archive = version.docArchives.first(where: { $0.name == currentArchive.name }) ?? version.docArchives.first
             else { return nil }
 
             return .li(
@@ -151,7 +153,7 @@ struct DocumentationPageProcessor {
                             owner: repositoryOwner,
                             repository: repositoryName,
                             documentation: .internal(docVersion: .reference(version.reference),
-                                                     archive: currentArchive.name),
+                                                     archive: archive.name),
                             fragment: .documentation
                         )
                     ),
